@@ -188,6 +188,8 @@
                 $('<li>').append($('<span>').text(file.name), $('<small>').text(size), remove).appendTo($list);
             });
             input.files = transfer.files;
+            const count = input.form.querySelector('[data-file-count]');
+            if (count) count.textContent = files.length ? String(files.length) : '';
             $error.empty();
         }
 
@@ -218,6 +220,26 @@
     document.querySelectorAll('input[type=file][multiple]').forEach(setupFiles);
     document.querySelectorAll('select').forEach(setupSelect);
     document.querySelectorAll('input[type=date]').forEach(setupDate);
+    const assignment = document.getElementById('assign');
+    if (assignment) {
+        const toggle = assignment.querySelector('.assign-attach');
+        const panel = assignment.querySelector('#assignment-files');
+        toggle.addEventListener('click', () => {
+            panel.hidden = !panel.hidden;
+            toggle.setAttribute('aria-expanded', String(!panel.hidden));
+            if (!panel.hidden) panel.scrollIntoView({block: 'nearest'});
+        });
+
+        assignment.querySelectorAll('[data-note]').forEach(button => {
+            button.addEventListener('click', () => {
+                const note = button.form.elements.note;
+                note.value = [note.value.trim(), button.dataset.note].filter(Boolean).join('\n');
+                note.focus();
+            });
+        });
+        if (assignment.hasAttribute('data-reopen')) assignment.showModal();
+    }
+
     document.querySelectorAll('dialog').forEach(dialog => {
         dialog.addEventListener('keydown', event => {
             if (event.key !== 'Escape') return;

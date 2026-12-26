@@ -15,21 +15,14 @@
 <label class="full">Nội dung<textarea rows="3" name="body">{{old('body',$op==='edit'?($d->details['body']??''):'')}}</textarea></label>
 @endif
 @if($op==='send')<label>Lãnh đạo duyệt<select name="reviewer" required>@foreach($users as $p)@if(App\Models\Record::leader($p)&&($op!=='send'||$p->id!==$u->id))<option value="{{$p->id}}" data-dept="{{$p->department}}" @selected(old('reviewer',$u->id)==$p->id)>{{$p->name}}</option>@endif @endforeach</select></label>@endif
-@if(in_array($op,['assign','move']))<label>Người chủ trì<select name="owner" required>@foreach($users as $p)<option value="{{$p->id}}" data-dept="{{$p->department}}" @selected($p->id==old('owner',$d->owner))>{{$p->name}}</option>@endforeach</select></label>@endif
-@if(($op==='new'&&in_array($kind,['loan','in','out','internal']))||in_array($op,['assign','move']))<label>{{$kind==='loan'?'Hạn trả':'Hạn xử lý'}}<input type="date" name="due" value="{{old('due',$op==='new'?'':$d->due?->toDateString())}}" @required($op!=='new'||$kind==='loan')></label>@endif
-@if(in_array($op,['assign','move'])||($op==='new'&&$kind==='internal'))<label class="full">{{$kind==='internal'?'Người nhận *':'Người phối hợp'}}
+@if($op==='move')<label>Người chủ trì<select name="owner" required>@foreach($users as $p)<option value="{{$p->id}}" data-dept="{{$p->department}}" @selected($p->id==old('owner',$d->owner))>{{$p->name}}</option>@endforeach</select></label>@endif
+@if(($op==='new'&&in_array($kind,['loan','in','out','internal']))||$op==='move')<label>{{$kind==='loan'?'Hạn trả':'Hạn xử lý'}}<input type="date" name="due" value="{{old('due',$op==='new'?'':$d->due?->toDateString())}}" @required($op!=='new'||$kind==='loan')></label>@endif
+@if($op==='move'||($op==='new'&&$kind==='internal'))<label class="full">{{$kind==='internal'?'Người nhận *':'Người phối hợp'}}
 <select multiple name="people[]" data-placeholder="Tìm theo tên hoặc phòng ban…" @required($kind==='internal')>
 @foreach($users as $p)<option value="{{$p->id}}" data-dept="{{$p->department}}" @selected(in_array($p->id,old('people',$op==='new'?[]:$d->people)))>{{$p->name}}</option>@endforeach
 </select></label>@endif
 @if($op==='archive')<label class="full">Hồ sơ lưu trữ<select required name="folder_id">@foreach($folders as $p)<option value="{{$p->id}}">{{$p->code}} · {{$p->title}}</option>@endforeach</select></label>@endif
 @if($op!=='new')<label class="full">Ý kiến / Kết quả<textarea rows="4" name="note" placeholder="Nhập ý kiến xử lý…">{{ old('op')===$op ? old('note') : '' }}</textarea></label>@endif
-@if($page === 'in' && $op === 'assign')
-<div class="full quick-notes">
-@foreach(['Nghiên cứu, tham mưu trả lời','Xử lý và báo cáo kết quả','Phối hợp thực hiện'] as $text)
-<button type="button" class="btn" data-note="{{ $text }}">{{ $text }}</button>
-@endforeach
-</div>
-@endif
 <div class="full">Tệp đính kèm <small class="d-inline">· Tối đa 10 tệp, 15 MB mỗi tệp</small>
 <input type="file" aria-label="Tệp đính kèm" name="files[]" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.txt" multiple></div></div>
 <div class="text-right mt-3"><button class="btn" type="button" onclick="this.closest('dialog').close()">Đóng</button> <button class="btn btn-primary">{{$caption}}</button></div></form></dialog>

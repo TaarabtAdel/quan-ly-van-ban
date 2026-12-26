@@ -3,15 +3,15 @@
 @if($part!=='home' && $page!=='help')
 <link rel="stylesheet" href="/widgets/select2.min.css">
 <link rel="stylesheet" href="/widgets/bootstrap-datepicker3.min.css">
-<link rel="stylesheet" href="/forms.css">
+<link rel="stylesheet" href="{{ asset('forms.css') }}?v={{ filemtime(public_path('forms.css')) }}">
 @foreach(['jquery.min','select2.min','select2.vi','bootstrap-datepicker.min','bootstrap-datepicker.vi.min'] as $library)
 <script defer src="/widgets/{{$library}}.js"></script>
 @endforeach
 <script defer src="{{ asset('forms.js') }}?v={{ filemtime(public_path('forms.js')) }}"></script>
 @endif
 @if($page === 'in')
-<link rel="stylesheet" href="/incoming.css">
-<script defer src="/incoming.js"></script>
+<link rel="stylesheet" href="{{ asset('incoming.css') }}?v={{ filemtime(public_path('incoming.css')) }}">
+<script defer src="{{ asset('incoming.js') }}?v={{ filemtime(public_path('incoming.js')) }}"></script>
 <link rel="stylesheet" href="/incoming-register.css">
 <script defer src="/incoming-register.js"></script>
 @endif

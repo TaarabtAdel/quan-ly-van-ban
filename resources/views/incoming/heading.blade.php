@@ -28,6 +28,9 @@
         <dialog id="more-actions">
             <section>
                 <h5>Thao tác khác</h5>
+                @if($stage !== 0)
+                    @include('incoming.bookmark')
+                @endif
                 <a class="btn" href="{{ route('out.index', ['new'=>1,'parent'=>$d->id]) }}"><i class="bi bi-reply"></i> Soạn trả lời</a>
                 <button class="btn float-right" onclick="this.closest('dialog').close()">Đóng</button>
             </section>
@@ -50,19 +53,14 @@
 <div class="toolbar in-actions">
     @foreach($actions as $op=>$caption)
         @continue($op==='comment')
-        <button class="btn {{ $loop->first?'btn-primary':'' }}" data-open="{{ $op }}"><i class="bi bi-pen"></i> {{ $caption }}</button>
-        @include('form',['kind'=>'in'])
+        <button class="btn {{ $loop->first || $op === 'move' ? 'btn-primary' : '' }}" data-open="{{ $op }}"><i class="bi {{ $op === 'submit' ? 'bi-flag-fill' : 'bi-pen-fill' }}"></i> {{ $caption }}</button>
+        @include($op === 'assign' ? 'incoming.assign' : 'form', ['kind'=>'in'])
     @endforeach
-    <form method="post" action="{{ route('in.bookmark', $d) }}">
-        @csrf
-        @method('PUT')
-        <input type="hidden" name="saved" value="{{ $saved?0:1 }}">
-        <button class="btn {{ $saved?'text-primary':'' }}" aria-pressed="{{ $saved?'true':'false' }}" title="{{ $saved?'Bỏ lưu tham khảo':'Lưu riêng cho tài khoản của bạn' }}">
-            <i class="bi {{ $saved?'bi-bookmark-check-fill':'bi-eye-fill' }}"></i> {{ $saved?'Đã lưu tham khảo':'Lưu tham khảo' }}
-        </button>
-    </form>
+    @if($stage === 0)
+        @include('incoming.bookmark')
+    @endif
     @if(isset($actions['comment']))
-        <button class="btn" data-open="comment"><i class="bi bi-chat-dots"></i> Ghi ý kiến</button>
+        <button class="btn" data-open="comment"><i class="bi bi-chat-dots-fill"></i> Ghi ý kiến</button>
         @include('form',['kind'=>'in','op'=>'comment','caption'=>$actions['comment']])
     @endif
 </div>

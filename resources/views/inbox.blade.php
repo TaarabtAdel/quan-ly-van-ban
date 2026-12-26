@@ -63,7 +63,7 @@
 @if($d->kind==='internal'&&!$selectedId&&in_array($u->id,$d->people)&&!isset($d->reads[$u->id]))<a class="btn mt-2" href="{{ route('internal.show', $d) }}">Xác nhận đã đọc</a>@endif
 <div class="toolbar my-3">
 @foreach($actions as $op=>$caption)<button class="btn {{$loop->first?'btn-primary':''}}" data-open="{{$op}}"><i class="bi bi-pen"></i> {{$caption}}</button>
-@include('form',['kind'=>$d->kind])@endforeach
+@include($op === 'assign' ? 'incoming.assign' : 'form', ['kind'=>$d->kind])@endforeach
 @if($d->kind==='in')<a class="btn" href="{{ route('out.index', ['new'=>1,'parent'=>$d->id]) }}">↩ Soạn trả lời</a>@endif
 @if($d->kind==='folder')<a class="btn btn-primary" href="{{ route('loan.index', ['new'=>1,'parent'=>$d->id]) }}">Xin mượn</a>@endif
 </div>

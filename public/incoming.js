@@ -13,14 +13,6 @@ window.jQuery(period).on('change', () => {
     period.form.requestSubmit();
 });
 
-document.querySelectorAll('[data-note]').forEach(button => {
-    button.addEventListener('click', () => {
-        const note = button.form.elements.note;
-        note.value = [note.value.trim(), button.dataset.note].filter(Boolean).join('\n');
-        note.focus();
-    });
-});
-
 const selected = document.querySelector('.listing .chosen');
 if (selected) {
     const list = selected.closest('.scroll');

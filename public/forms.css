@@ -86,3 +86,33 @@ dialog:not(#zoom)>form,dialog#filters>section{max-height:88vh;max-height:88dvh;o
     .datepicker table tr td,.datepicker table tr th{height:33px;width:36px}
     dialog:not(#zoom)>form,dialog#filters>section{padding:16px}
 }
+
+/* Bút phê văn bản đến */
+dialog.assign-dialog { width:min(730px,95vw); border-radius:14px; }
+dialog.assign-dialog#assign > form { padding:0; max-height:92dvh; display:flex; flex-direction:column; overflow:hidden; }
+.assign-title,.assign-footer { display:flex; align-items:center; gap:9px; padding:14px 18px; flex:none; }
+.assign-title { justify-content:space-between; border-bottom:1px solid var(--line); }
+.assign-title h5 { font-size:16px; margin:0; }
+.assign-title h5 i { color:var(--blue); margin-right:4px; }
+.assign-title button,.assign-attach { color:#63728b; padding:3px 7px; }
+.assign-fields { padding:18px; gap:13px 14px; overflow:auto; overscroll-behavior:contain; }
+.assign-fields label { font-size:13px; color:#515d70; }
+.assign-fields textarea,.assign-fields input:not([type=checkbox]),.assign-fields .select2-selection__rendered { font-size:14px; font-weight:400; }
+.assign-fields input[data-date-field],.assign-fields .select2-selection { min-height:38px; }
+.assign-fields .select2-container--default .select2-selection--single .select2-selection__rendered { line-height:36px; }
+.assign-fields textarea { resize:vertical; min-height:80px; }
+.assign-fields .select2-selection__clear { color:#526c9c; font-size:18px; }
+.assign-fields .select2-selection__arrow { opacity:0; }
+.assign-fields .select2:hover .select2-selection__arrow { opacity:1; }
+.assign-notes { display:flex; flex-wrap:wrap; gap:6px; }
+.assign-notes button { font-size:12px; color:#435064; padding:3px 11px; background:#f1f4f8; border-radius:20px; }
+.assign-notes button:hover,.assign-notes button:focus-visible,.assign-attach[aria-expanded=true] { background:#e9efff; color:var(--blue); }
+.assign-footer { border-top:1px solid var(--line); justify-content:flex-end; padding-block:12px; }
+.assign-footer .btn { font-size:13px; padding:8px 14px; }
+.assign-footer .assign-attach { display:flex; align-items:center; margin-right:auto; border-radius:6px; font-size:17px; }
+.assign-attach span:not(:empty) { font-size:12px; font-weight:600; color:var(--blue); }
+@media(max-width:680px){
+    .assign-fields,.assign-title,.assign-footer { padding:12px; }
+    .assign-footer .btn { padding:8px; font-size:12px; }
+    .assign-notes button { padding:6px 9px; }
+}

@@ -16,7 +16,7 @@ class Workflow
         if ($record->pending($user)) {
             $actions = match ($record->status) {
                 'Chờ bút phê' => ['assign' => 'Bút phê, giao xử lý'],
-                'Đang xử lý' => $record->owner === $user->id ? ['submit' => 'Báo cáo kết quả', 'move' => 'Chuyển xử lý'] : [],
+                'Đang xử lý' => $record->owner === $user->id ? ['submit' => 'Báo cáo kết quả', 'move' => 'Đổi người xử lý'] : [],
                 'Chờ duyệt kết quả' => ['finish' => 'Duyệt kết quả', 'redo' => 'Yêu cầu làm lại'],
                 'Dự thảo' => ['edit' => 'Sửa dự thảo', 'send' => 'Trình duyệt'],
                 'Chờ duyệt' => ['approve' => 'Duyệt, ký', 'reject' => 'Trả lại sửa'],

@@ -159,8 +159,20 @@ class ExampleTest extends TestCase
         $this->actingAs($this->chief)->get(route('in.show', $d))
             ->assertOk()
             ->assertViewHas('waiting', ['person' => $this->chief->name, 'action' => 'Bút phê, giao xử lý'])
-            ->assertSeeText('Vào sổ / soạn mới');
-        $this->step($d, 'assign', ['owner' => $this->member->id, 'due' => today()->toDateString()]);
+            ->assertSeeText('Vào sổ / soạn mới')
+            ->assertSeeText('Ý kiến bút phê')
+            ->assertSeeText('Nghiên cứu, tham mưu trả lời');
+        $this->step($d, 'assign', [
+            'owner' => $this->member->id,
+            'due' => today()->toDateString(),
+            'files' => [UploadedFile::fake()->create('huong-dan.pdf', 8, 'application/pdf')],
+        ]);
+        $this->get(route('in.show', $d))->assertDontSee('data-open="submit"', false);
+        $this->actingAs($this->member)->get(route('in.show', $d))
+            ->assertSeeText('huong-dan.pdf')
+            ->assertSeeText('Đổi người xử lý')
+            ->assertSee('data-open="submit"', false)
+            ->assertSee('aria-current="step"', false);
         $this->actingAs($this->member)->get('/tasks')->assertOk()->assertSee('102/BC')
             ->assertViewHas('waiting', ['person' => $this->member->name, 'action' => 'Báo cáo kết quả'])
             ->assertSeeText('hạn '.today()->format('d/m/Y'));
