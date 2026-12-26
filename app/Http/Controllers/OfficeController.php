@@ -62,10 +62,10 @@ class OfficeController extends Controller {
  }
  $size=14;
  $rows=$list->forPage(max(1,$r->integer('p',1)),$size);
- $table=$r->has('table')||($page==='loan'&&!$r->id);
+ $table=$r->has('table')||($page==='loan'&&!$r->id&&!$r->view);
  $d=$r->id?($base[$r->id]??abort(404)):($table?null:$rows->first());
  $actions=$steps=[];
- if($d&&!in_array($page,['home','report'])){
+ if($d&&!in_array($page,['home','report'])&&!$r->has('new')){
  if($d->kind==='internal'&&in_array($u->id,$d->people)&&!isset($d->reads[$u->id])){
  DB::transaction(function()use($d,$u){
  $fresh=Record::lockForUpdate()->findOrFail($d->id);

@@ -34,7 +34,7 @@
 </div>
 <div class="pager">{{$list->count()}} kết quả <span class="ml-auto"></span>@for($i=max(1,$r->integer('p',1)-2);$i<=min(ceil($list->count()/$size),$r->integer('p',1)+2);$i++)<a class="btn {{$i===$r->integer('p',1)?'btn-primary':''}}" href="{{request()->fullUrlWithQuery(['p'=>$i,'id'=>null])}}">{{$i}}</a>@endfor</div>
 </div>
-@if(!$table&&$d)
+@if(!$table&&$d&&!$r->has('new'))
 <article><a class="mobile text-primary" href="{{request()->fullUrlWithoutQuery(['id','new'])}}">← Danh sách</a>
 <div class="stamp">VĂN THƯ<br><b>{{$d->created_at->format('d/m/Y')}}</b><br>MINH AN</div>
 <small>{{$types[$d->kind]}}　<span class="tag">{{$d->status}}</span> @if($d->secret)<b class="text-danger">MẬT</b>@endif</small>
@@ -61,7 +61,7 @@
 @foreach($steps as $step)
 @php $snap=json_decode($step->snapshot,true); @endphp
 <details><summary><small class="float-right">{{date('d/m H:i',strtotime($step->created_at))}}</small><strong>{{$users[$step->actor]->name}}</strong> · {{$step->action}}<div>{{$step->note}}</div></summary>
-<div class="p-2 bg-light">{{$snap['status']}} · {{$snap['title']}}<br>{{$users[$snap['owner']]->name??''}} {{$users[$snap['reviewer']]->name??''}} {{substr($snap['due']??'',0,10)}}<br>{{$snap['details']['body']??''}}</div></details>
+<div class="p-2 bg-light">{{$snap['status']}} · {{$snap['title']}}<br>{{$users[$snap['owner']??0]->name??''}} {{$users[$snap['reviewer']??0]->name??''}} {{substr($snap['due']??'',0,10)}}<br>{{$snap['details']['body']??''}}</div></details>
 @endforeach</div>
 <div><h5>Tệp đính kèm</h5>
 @if($d->details['link']??null)<a class="btn text-primary mb-2" target="_blank" rel="noopener noreferrer" href="{{$d->details['link']}}">↗ Mở liên kết tài liệu</a>@endif
