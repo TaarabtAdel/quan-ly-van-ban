@@ -24,6 +24,14 @@ final class Inbox
         if ($selectedId) {
             abort_unless($listing['base']->has($selectedId), 404);
         }
+        $bookmarks = [];
+        if ($page === 'in') {
+            $bookmarks = DB::table('record_bookmarks')->where('user_id', $user->id)
+                ->pluck('record_id')->flip()->all();
+            if ($request->boolean('saved')) {
+                $listing['list'] = $listing['list']->only(array_keys($bookmarks));
+            }
+        }
         if ($request->has('excel')) {
             return $this->spreadsheet->download($page, $workspace, $listing['list']);
         }
@@ -45,6 +53,10 @@ final class Inbox
 
         return view('office', $workspace->layout($page, 'inbox') + $listing + [
             'selectedId' => $selectedId,
+            'bookmarks' => $bookmarks,
+            'overdue' => $page === 'in'
+                ? $listing['list']->filter(fn (Record $item) => $item->urgency() === 'danger')->count()
+                : 0,
             'filters' => $request->except(['id', 'record', 'new', 'parent', 'table', 'excel']),
             'size' => self::PAGE_SIZE,
             'rows' => $rows,

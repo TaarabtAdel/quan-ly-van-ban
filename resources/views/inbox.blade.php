@@ -1,6 +1,9 @@
 @if($page==='loan')
 <div class="grid mb-3">@foreach(['Đang mượn','Quá hạn trả','Chờ mượn','Đã trả'] as $s)<a class="panel metric" style="--ink:{{$colors[$loop->index]}}" href="{{ route('loan.index', $loop->index===1 ? ['urgency'=>'danger','status'=>'Đang mượn'] : ['status'=>$s]) }}">{{$s}}<b>{{$loop->index===1?$base->where('status','Đang mượn')->filter(fn($x)=>$x->urgency()==='danger')->count():$base->where('status',$s)->count()}}</b></a>@endforeach</div>
 @endif
+@if($page === 'in')
+    @include('incoming.filters')
+@else
 <form class="toolbar filters" action="{{ route($page.'.index') }}">
 @if($table)<input type="hidden" name="table" value="1">@endif
 <input class="form-control flex-grow-1" name="q" placeholder="⌕  Tìm số ký hiệu, trích yếu, cơ quan…" value="{{$r->q}}">
@@ -16,18 +19,27 @@
 @if(isset($create[$page])&&App\Models\Record::canCreate($page,$u))<button class="btn btn-primary" type="button" data-open="new">＋ {{$create[$page]}}</button>
 @endif
 </form>
+@endif
 @if(isset($create[$page])&&App\Models\Record::canCreate($page,$u))@include('form',['op'=>'new','kind'=>$page,'caption'=>$create[$page]])@endif
 @if($r->new||($errors->any()&&old('op')==='new'))<script>document.getElementById('new')?.showModal()</script>@endif
 <div class="panel p-0 workspace {{$table?'wide':''}} {{$selectedId?'opened':''}}">
 <div class="listing">
 <div class="scroll">
 @if($table)
+@if($page === 'in')
+    @include('incoming.table')
+@else
 <table class="table table-hover text-nowrap"><thead><tr><th>Số sổ</th><th>Số ký hiệu</th><th>Trích yếu</th><th>Đơn vị / Người tạo</th><th>Trạng thái</th><th>Ngày tạo</th><th>Hạn</th><th>Phụ trách</th></tr></thead><tbody>
 @foreach($rows as $x)<tr onclick="location.href=this.querySelector('a').href"><td>{{$x->code}}</td><td><a href="{{ route($page.'.show', ['record'=>$x] + $filters) }}"><strong>{{$x->label()}}</strong></a></td><td class="text-truncate" style="max-width:380px">@if($x->kind==='loan'){{$all[$x->parent_id]->title??''}} · @endif{{$x->title}}</td><td>{{$x->details['sender']??$users[$x->author]->name}}</td><td><span class="tag">{{$x->status}}</span></td><td>{{$x->created_at->format('d/m/Y')}}</td><td>@include('due')</td><td>{{$users[$x->owner?:$x->author]->name}}</td></tr>@endforeach
 </tbody></table>
+@endif
 @else
 @foreach($rows as $x)
+@if($page === 'in')
+    @include('incoming.item')
+@else
 <a class="item {{$d?->id===$x->id?'chosen':''}}" href="{{ route($page.'.show', ['record'=>$x] + $filters) }}"><small class="float-right">{{$x->created_at->format('d/m')}}</small><strong>{{$x->secret?'🔒 ':''}}{{$x->label()}}</strong><div>{{$x->title}}</div><span class="tag">{{$x->status}}</span> @include('due')</a>
+@endif
 @endforeach
 @endif
 @if(!$rows->count())<div class="text-muted p-4">Không có dữ liệu phù hợp.</div>@endif
@@ -36,6 +48,9 @@
 </div>
 @if(!$table&&$d&&!$r->has('new'))
 <article><a class="mobile text-primary" href="{{ route($page.'.index', $filters) }}">← Danh sách</a>
+@if($page === 'in')
+    @include('incoming.heading')
+@else
 <div class="stamp">VĂN THƯ<br><b>{{$d->created_at->format('d/m/Y')}}</b><br>MINH AN</div>
 <small>{{$types[$d->kind]}}　<span class="tag">{{$d->status}}</span> @if($d->secret)<b class="text-danger">MẬT</b>@endif</small>
 <h4 class="mb-1 mt-2 font-weight-bold">{{$d->label()}}</h4><div class="leadline">{{$d->title}}</div>
@@ -43,10 +58,14 @@
 <div class="toolbar my-3">
 @foreach($actions as $op=>$caption)<button class="btn {{$loop->first?'btn-primary':''}}" data-open="{{$op}}"><i class="bi bi-pen"></i> {{$caption}}</button>
 @include('form',['kind'=>$d->kind])@endforeach
-@if($d->kind==='in')<a class="btn" href="{{ route('out.index', ['new'=>1,'parent'=>$d]) }}">↩ Soạn trả lời</a>@endif
-@if($d->kind==='folder')<a class="btn btn-primary" href="{{ route('loan.index', ['new'=>1,'parent'=>$d]) }}">Xin mượn</a>@endif
+@if($d->kind==='in')<a class="btn" href="{{ route('out.index', ['new'=>1,'parent'=>$d->id]) }}">↩ Soạn trả lời</a>@endif
+@if($d->kind==='folder')<a class="btn btn-primary" href="{{ route('loan.index', ['new'=>1,'parent'=>$d->id]) }}">Xin mượn</a>@endif
 </div>
+@endif
 <div class="split"><div>
+@if($page === 'in')
+    @include('incoming.metadata')
+@else
 <h5>Thông tin</h5>
 <dl>
 @foreach(['Số sổ'=>$d->code,'Ngày tạo'=>$d->created_at->format('d/m/Y'),'Ngày văn bản'=>!empty($d->details['dated'])?date('d/m/Y',strtotime($d->details['dated'])):null,'Cơ quan gửi'=>$d->details['sender']??null,'Loại văn bản'=>$d->details['type']??null,'Người tạo'=>$users[$d->author]->name,'Chủ trì'=>$users[$d->owner]->name??null,'Người duyệt'=>$users[$d->reviewer]->name??null,'Kệ · Tủ · Hộp'=>$d->details['location']??null,'Số năm lưu'=>$d->details['years']??null] as $k=>$val)
@@ -55,6 +74,7 @@
 @if($d->due)<dt>Thời hạn</dt><dd>@include('due',['x'=>$d])</dd>@endif
 @foreach($d->people as $id)<dt>{{$d->kind==='internal'?'Người nhận':'Phối hợp'}}</dt><dd>{{$users[$id]->name}} @if($d->kind==='internal')· {{$d->reads[$id]??'Chưa đọc'}}@endif</dd>@endforeach
 </dl>
+@endif
 @if($d->details['body']??null)<p style="white-space:pre-wrap">{{$d->details['body']}}</p>@endif
 @foreach($all->filter(fn($z)=>in_array($z->id,[$d->folder_id,$d->parent_id])||($z->parent_id===$d->id && $d->kind!=='folder')) as $rel)
 <a class="text-primary d-block mb-2" href="{{ route($rel->kind.'.show', $rel) }}"><i class="bi bi-link-45deg"></i> {{$rel->label()}} · {{$rel->title}}</a>@endforeach
@@ -70,7 +90,10 @@
 @endif
 <h5>Tệp đính kèm</h5>
 @if($d->details['link']??null)<a class="btn text-primary mb-2" target="_blank" rel="noopener noreferrer" href="{{$d->details['link']}}">↗ Mở liên kết tài liệu</a>@endif
-@forelse($d->files as $i=>$file)<div class="file"><i class="bi bi-file-earmark-fill text-danger"></i><a class="text-truncate flex-fill" href="{{ route('attachments.show', [$d, $i]) }}" data-mime="{{$file['mime']}}" target="_blank">{{$file['name']}}</a><a title="Tải về" href="{{ route('attachments.show', [$d, $i, 'download'=>1]) }}"><i class="bi bi-download"></i></a></div>@empty<small>Chưa có tệp đính kèm.</small>@endforelse
+@forelse($d->files as $i=>$file)
+<div class="file"><i class="bi bi-file-earmark-fill text-danger"></i><a class="text-truncate flex-fill" href="{{ route('attachments.show', [$d, $i]) }}" data-mime="{{$file['mime']}}" target="_blank">{{$file['name']}}</a>
+@if($page==='in')<small class="file-size">{{ App\Services\Attachments::sizeLabel($file) }}</small>@endif
+<a title="Tải về" href="{{ route('attachments.show', [$d, $i, 'download'=>1]) }}"><i class="bi bi-download"></i></a></div>@empty<small>Chưa có tệp đính kèm.</small>@endforelse
 @if(count($d->files))
 <div id="viewer" hidden><div class="d-flex align-items-center mb-2"><button id="prev" aria-label="Trang trước">◀</button><small class="mx-2" id="pages"></small><button id="next" aria-label="Trang sau">▶</button><button class="ml-auto btn" data-open="zoom"><i class="bi bi-arrows-fullscreen"></i> Phóng to</button></div>
 <div id="sheet"></div></div>

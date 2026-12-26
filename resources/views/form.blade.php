@@ -7,6 +7,14 @@
 @if($op==='new')
 @if($kind==='in')<label>Số ký hiệu *<input name="symbol" required value="{{old('symbol')}}"></label><label>Cơ quan gửi *<input name="sender" required value="{{old('sender')}}"></label>
 <label>Ngày văn bản<input name="dated" type="date" required value="{{old('dated',today()->toDateString())}}"></label>
+<label>Người ký<input name="signer" value="{{ old('signer') }}" maxlength="120"></label>
+<label>Lĩnh vực<input name="field" value="{{ old('field') }}" maxlength="120"></label>
+<label>Độ khẩn<select name="priority">
+@foreach(['Thường','Khẩn','Hỏa tốc'] as $priority)
+<option @selected(old('priority')===$priority)>{{ $priority }}</option>
+@endforeach
+</select></label>
+<label>Số trang<input type="number" min="1" max="99999" name="pages" value="{{ old('pages') }}"></label>
 @if($errors->has('symbol'))<label><input type="checkbox" name="confirm" value="1"> Xác nhận trùng số</label>@endif
 @endif
 @if(in_array($kind,['out','in']))<label>Loại văn bản<select name="type">@foreach(['CV'=>'Công văn','TB'=>'Thông báo','QD'=>'Quyết định','GM'=>'Giấy mời','BC'=>'Báo cáo','KH'=>'Kế hoạch'] as $code=>$name)<option value="{{$kind==='out'?$code:$name}}" @selected(old('type')===($kind==='out'?$code:$name))>{{$name}}</option>@endforeach</select></label>@endif
@@ -26,7 +34,14 @@
 @foreach($users as $p)<option value="{{$p->id}}" data-dept="{{$p->department}}" @selected(in_array($p->id,old('people',$op==='new'?[]:$d->people)))>{{$p->name}}</option>@endforeach
 </select></label>@endif
 @if($op==='archive')<label class="full">Hồ sơ lưu trữ<select required name="folder_id">@foreach($folders as $p)<option value="{{$p->id}}">{{$p->code}} · {{$p->title}}</option>@endforeach</select></label>@endif
-@if($op!=='new')<label class="full">Ý kiến / Kết quả<textarea rows="4" name="note" placeholder="Nhập ý kiến xử lý…"></textarea></label>@endif
+@if($op!=='new')<label class="full">Ý kiến / Kết quả<textarea rows="4" name="note" placeholder="Nhập ý kiến xử lý…">{{ old('op')===$op ? old('note') : '' }}</textarea></label>@endif
+@if($page === 'in' && $op === 'assign')
+<div class="full quick-notes">
+@foreach(['Nghiên cứu, tham mưu trả lời','Xử lý và báo cáo kết quả','Phối hợp thực hiện'] as $text)
+<button type="button" class="btn" data-note="{{ $text }}">{{ $text }}</button>
+@endforeach
+</div>
+@endif
 <div class="full">Tệp đính kèm <small class="d-inline">· Tối đa 10 tệp, 15 MB mỗi tệp</small>
 <input type="file" aria-label="Tệp đính kèm" name="files[]" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.txt" multiple></div></div>
 <div class="text-right mt-3"><button class="btn" type="button" onclick="this.closest('dialog').close()">Đóng</button> <button class="btn btn-primary">{{$caption}}</button></div></form></dialog>

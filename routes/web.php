@@ -47,6 +47,9 @@ Route::middleware('auth')->group(function () {
             ->names($kind);
     }
 
+    Route::put('/van-ban-den/{record}/tham-khao', [IncomingDocumentController::class, 'bookmark'])
+        ->whereNumber('record')->name('in.bookmark');
+
     Route::get('/{kind}', LegacyRecordController::class)->whereIn('kind', array_keys($resources));
 
     Route::get('/file/{record}/{index}', [AttachmentController::class, 'show'])

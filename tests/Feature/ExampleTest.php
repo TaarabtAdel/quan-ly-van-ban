@@ -81,6 +81,37 @@ class ExampleTest extends TestCase
         $this->get('/van-ban-den/bad-id')->assertNotFound();
     }
 
+    public function test_incoming_metadata_and_private_bookmarks(): void
+    {
+        $this->actingAs($this->admin);
+        $document = $this->createDoc('in', [
+            'symbol' => '86/CV',
+            'sender' => 'Văn phòng',
+            'dated' => today()->toDateString(),
+            'reviewer' => $this->chief->id,
+            'priority' => 'Hỏa tốc',
+            'signer' => 'Trần Quốc Toàn',
+            'field' => 'Hành chính',
+            'pages' => 9,
+            'due' => today()->addDays(12)->toDateString(),
+        ]);
+        $this->get(route('in.show', $document))->assertOk()
+            ->assertSeeText('Trần Quốc Toàn')->assertSeeText('Hành chính')
+            ->assertSeeText('Hỏa tốc')->assertSeeText('Còn 12 ngày');
+        $bookmark = route('in.bookmark', $document);
+        $saved = route('in.index', ['saved' => 1]);
+        $this->put($bookmark, ['saved' => 1])->assertRedirect();
+        $this->put($bookmark, ['saved' => 1])->assertRedirect();
+        $this->assertDatabaseCount('record_bookmarks', 1);
+        $this->get($saved)->assertSeeText('86/CV');
+        $this->actingAs($this->member)->get($saved)->assertDontSeeText('86/CV');
+        $this->actingAs($this->admin)->put($bookmark, ['saved' => 0])->assertRedirect();
+        $this->assertDatabaseCount('record_bookmarks', 0);
+        $this->assertSame('Chờ bút phê', $document->fresh()->status);
+        $document->update(['secret' => true]);
+        $this->actingAs($this->member)->put($bookmark, ['saved' => 1])->assertNotFound();
+    }
+
     public function test_incoming()
     {
         $this->get('/')->assertRedirect('/login');

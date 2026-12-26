@@ -9,8 +9,12 @@
 @endforeach
 <script defer src="/forms.js"></script>
 @endif
+@if($page === 'in')
+<link rel="stylesheet" href="/incoming.css">
+<script defer src="/incoming.js"></script>
+@endif
 </head>
-<body>
+<body class="page-{{ $page }}">
 @php
 $icons=['home'=>'pie-chart-fill','tasks'=>'inbox-fill','report'=>'bar-chart-line-fill','in'=>'file-earmark-arrow-down-fill','out'=>'file-earmark-arrow-up-fill','internal'=>'building-fill','folder'=>'archive-fill','loan'=>'hand-index-fill','form'=>'file-earmark-fill','users'=>'tags-fill','settings'=>'gear-fill','help'=>'question-circle-fill','search'=>'search'];
 $colors=['#405ce1','#ed8504','#6856c9','#009bb2','#8543de','#148a76','#b16a20','#bc3571','#258354','#698098','#526175','#118cc9'];
@@ -32,6 +36,9 @@ $create=['in'=>'Vào sổ văn bản đến','out'=>'Soạn văn bản đi','int
 <small class="mt-auto text-center">Version 1.0</small></aside>
 <div id="shade" onclick="document.body.classList.remove('toggle')"></div>
 <header><button onclick="document.body.classList.toggle('toggle')" aria-label="Menu"><i class="bi bi-list"></i></button><strong>{{$menu[$page]}}</strong>
+@if($page === 'in')
+<span class="incoming-count">{{ $list->count() }} văn bản · <a href="{{ route('in.index', ['urgency'=>'danger'] + \Illuminate\Support\Arr::except($filters, ['p'])) }}"><b>{{ $overdue }}</b> quá hạn</a></span>
+@endif
 <form action="{{ route('search.index') }}" class="ml-auto quick"><i class="bi bi-search"></i><input name="q" placeholder="Tìm kiếm…" value="{{$r->q}}" id="find"><small>Ctrl K</small></form>
 <a class="mobile ml-auto" href="{{ route('search.index') }}"><i class="bi bi-search"></i></a>
 @if(env('OFFICE_DEMO'))<b class="tag warning">Demo</b>@else<span class="desk">🇻🇳 VI</span>@endif<button class="desk" onclick="location.reload()" aria-label="Làm mới"><i class="bi bi-arrow-repeat"></i></button>

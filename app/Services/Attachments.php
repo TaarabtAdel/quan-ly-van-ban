@@ -34,21 +34,36 @@ class Attachments
         foreach ($request->file('files', []) as $file) {
             $name = basename($file->getClientOriginalName());
             $mime = $file->getMimeType();
+            $size = $file->getSize();
             if (config('services.drive.folder')) {
                 $meta = ['name' => $name, 'parents' => [config('services.drive.folder')]];
                 $url = self::drive()
                     ->post('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', $meta)
                     ->throw()->header('Location');
                 $drive = Http::timeout(90)->withBody($file->get(), $mime)->put($url)->throw()->json('id');
-                $files[] = compact('name', 'mime', 'drive');
+                $files[] = compact('name', 'mime', 'size', 'drive');
             } else {
                 $path = $file->store('office', 'local');
                 abort_unless($path, 500);
-                $files[] = compact('name', 'mime', 'path');
+                $files[] = compact('name', 'mime', 'size', 'path');
             }
         }
 
         return $files;
+    }
+
+    public static function sizeLabel(array $file): ?string
+    {
+        $bytes = $file['size'] ?? null;
+        if ($bytes === null && isset($file['path']) && Storage::disk('local')->exists($file['path'])) {
+            $bytes = Storage::disk('local')->size($file['path']);
+        }
+
+        return match (true) {
+            $bytes === null => null,
+            $bytes >= 1048576 => round($bytes / 1048576, 1).' MB',
+            default => ceil($bytes / 1024).' KB',
+        };
     }
 
     public static function open(Record $record, int $index, bool $download): StreamedResponse

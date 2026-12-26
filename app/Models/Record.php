@@ -78,6 +78,31 @@ class Record extends Model
         return $this->due->lt(today()) ? 'danger' : ($this->due->lte(today()->addDays(3)) ? 'warning' : 'success');
     }
 
+    public function incomingNumber(): string
+    {
+        $code = (string) $this->code;
+        if (preg_match('~^(?:MAU-DEN-)?([0-9]+)(?:/|$)~', $code, $matches)) {
+            return (string) (int) $matches[1];
+        }
+
+        return $code;
+    }
+
+    public function deadlineLabel(): ?string
+    {
+        if (! $this->due || $this->finished) {
+            return null;
+        }
+
+        $days = today()->diffInDays($this->due, false);
+
+        return match (true) {
+            $days < 0 => 'Quá '.abs($days).' ngày',
+            $days === 0 => 'Đến hạn hôm nay',
+            default => 'Còn '.$days.' ngày',
+        };
+    }
+
     public function label()
     {
         return $this->symbol ?: ($this->code ?: 'Chưa cấp số');

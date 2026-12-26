@@ -55,6 +55,7 @@ abstract class RecordController extends Controller
                 'reads' => [],
                 'details' => array_intersect_key($data, array_flip([
                     'body', 'link', 'type', 'department', 'unit', 'location', 'sender', 'dated', 'years',
+                    'signer', 'field', 'priority', 'pages',
                 ])),
                 'due' => in_array($kind, ['folder', 'form'], true) ? null : ($data['due'] ?? null),
             ]);
