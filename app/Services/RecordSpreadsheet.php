@@ -21,7 +21,7 @@ final class RecordSpreadsheet
             $rows[] = [];
         }
         $rows[] = [
-            'Phân loại', 'Số sổ', 'Số ký hiệu', 'Trích yếu', 'Trạng thái', 'Ngày tạo',
+            'Phân loại', 'Số sổ', 'Số ký hiệu', 'Trích yếu', 'Trạng thái', 'Ngày đến / Ngày tạo',
             'Người phụ trách', 'Hạn', 'Vị trí', 'Hồ sơ / liên kết', 'Ngày hoàn tất',
         ];
         foreach ($records as $record) {
@@ -32,7 +32,7 @@ final class RecordSpreadsheet
                 $record->symbol,
                 $record->title,
                 $record->status,
-                $record->created_at->format('d/m/Y'),
+                $record->registerDate()->format('d/m/Y'),
                 $workspace->users[$record->owner ?: $record->author]->name,
                 $record->due?->format('d/m/Y'),
                 $record->details['location'] ?? '',

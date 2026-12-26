@@ -36,7 +36,11 @@ final class IncomingDocumentController extends RecordController
         return [
             'symbol' => 'required|string|max:100',
             'sender' => 'required|string|max:150',
-            'type' => 'nullable|string|max:80',
+            'type' => 'sometimes|required|string|max:80',
+            'received_on' => 'sometimes|required|date_format:Y-m-d',
+            'parent_id' => 'nullable|integer',
+            'links' => 'nullable|array|max:20',
+            'links.*' => 'required|string|url:http,https|max:2000|distinct',
             'dated' => 'required|date',
             'signer' => 'nullable|string|max:120',
             'field' => 'nullable|string|max:120',
@@ -50,11 +54,27 @@ final class IncomingDocumentController extends RecordController
         $record->status = 'Chờ bút phê';
         $record->reviewer = Workflow::leader($request);
         $record->symbol = trim($request->symbol);
-        $record->code = Record::number('ĐẾN');
+        $record->received_on = $request->input('received_on');
+        $year = $record->received_on?->year ?? now()->year;
+        $record->code = Record::number('ĐẾN', $year);
+
+        if ($request->filled('parent_id')) {
+            $related = Record::whereIn('kind', ['in', 'out', 'internal'])
+                ->findOrFail($request->integer('parent_id'));
+            abort_unless($related->visible($request->user()), 403);
+            $record->parent_id = $related->id;
+            $record->secret = $record->secret || $related->secret;
+        }
+        if ($request->filled('links')) {
+            $record->details = $record->details + ['links' => array_values($request->input('links'))];
+        }
 
         $duplicate = Record::where('kind', 'in')
             ->where('symbol', $record->symbol)
-            ->whereYear('created_at', now()->year)
+            ->where(function ($query) use ($year) {
+                $query->whereYear('received_on', $year)
+                    ->orWhere(fn ($legacy) => $legacy->whereNull('received_on')->whereYear('created_at', $year));
+            })
             ->lockForUpdate()->first();
         if ($duplicate && ! $request->boolean('confirm')) {
             throw ValidationException::withMessages([

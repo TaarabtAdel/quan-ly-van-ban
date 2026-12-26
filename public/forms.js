@@ -12,6 +12,18 @@
         $select.select2({
             language: 'vi',
             width: '100%',
+            tags: select.hasAttribute('data-allow-new'),
+            allowClear: select.hasAttribute('data-clear'),
+            insertTag(results, tag) {
+                results.push(tag);
+            },
+            createTag(params) {
+                const text = params.term.trim();
+                if (!text || text.length > (select.name === 'field' ? 120 : 150)) return null;
+                const existing = Array.from(select.options).some(option => normalize(option.text) === normalize(text));
+                if (existing) return null;
+                return { id: text, text, isNew: true };
+            },
             dropdownParent: $(dialog || document.body),
             closeOnSelect: !select.multiple,
             placeholder: select.dataset.placeholder || undefined,
@@ -20,6 +32,7 @@
                 return normalize(text).includes(normalize(params.term || '').trim()) ? option : null;
             },
             templateResult(option) {
+                if (option.isNew) return '＋ Thêm “' + option.text + '”';
                 const dept = option.element?.dataset.dept;
                 if (!dept) return option.text;
                 return $('<span class="person-option">').text(option.text).append($('<small>').text(dept));
@@ -133,7 +146,13 @@
         const $button = $('<button type="button" class="file-drop"><i class="bi bi-cloud-arrow-up"></i> Chọn tệp hoặc kéo thả vào đây</button>');
         const $list = $('<ul class="upload-list" aria-live="polite">');
         const $error = $('<small class="field-error" role="alert">');
-        $input.prop('hidden', true).after($button, $error, $list);
+        if (input.hasAttribute('data-compact')) {
+            $button.html('<i class="bi bi-paperclip"></i> Chọn tệp');
+            $input.prop('hidden', true).after($button);
+            $input.closest('.register-files').append($error, $list);
+        } else {
+            $input.prop('hidden', true).after($button, $error, $list);
+        }
         $button.on('click', () => input.click());
         let files = [];
 

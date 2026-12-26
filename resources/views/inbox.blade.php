@@ -20,7 +20,13 @@
 @endif
 </form>
 @endif
-@if(isset($create[$page])&&App\Models\Record::canCreate($page,$u))@include('form',['op'=>'new','kind'=>$page,'caption'=>$create[$page]])@endif
+@if(isset($create[$page]) && App\Models\Record::canCreate($page, $u))
+    @if($page === 'in')
+        @include('incoming.create')
+    @else
+        @include('form', ['op'=>'new', 'kind'=>$page, 'caption'=>$create[$page]])
+    @endif
+@endif
 @if($r->new||($errors->any()&&old('op')==='new'))<script>document.getElementById('new')?.showModal()</script>@endif
 <div class="panel p-0 workspace {{$table?'wide':''}} {{$selectedId?'opened':''}}">
 <div class="listing">
@@ -90,10 +96,17 @@
 @endif
 <h5>Tệp đính kèm</h5>
 @if($d->details['link']??null)<a class="btn text-primary mb-2" target="_blank" rel="noopener noreferrer" href="{{$d->details['link']}}">↗ Mở liên kết tài liệu</a>@endif
+@foreach($d->details['links'] ?? [] as $url)
+    <a class="file text-primary" target="_blank" rel="noopener noreferrer" href="{{ $url }}">
+        <i class="bi bi-link-45deg"></i><span class="text-truncate">{{ $url }}</span>
+    </a>
+@endforeach
 @forelse($d->files as $i=>$file)
 <div class="file"><i class="bi bi-file-earmark-fill text-danger"></i><a class="text-truncate flex-fill" href="{{ route('attachments.show', [$d, $i]) }}" data-mime="{{$file['mime']}}" target="_blank">{{$file['name']}}</a>
 @if($page==='in')<small class="file-size">{{ App\Services\Attachments::sizeLabel($file) }}</small>@endif
-<a title="Tải về" href="{{ route('attachments.show', [$d, $i, 'download'=>1]) }}"><i class="bi bi-download"></i></a></div>@empty<small>Chưa có tệp đính kèm.</small>@endforelse
+<a title="Tải về" href="{{ route('attachments.show', [$d, $i, 'download'=>1]) }}"><i class="bi bi-download"></i></a></div>@empty
+    @if(empty($d->details['links']) && empty($d->details['link']))<small>Chưa có tệp đính kèm.</small>@endif
+@endforelse
 @if(count($d->files))
 <div id="viewer" hidden><div class="d-flex align-items-center mb-2"><button id="prev" aria-label="Trang trước">◀</button><small class="mx-2" id="pages"></small><button id="next" aria-label="Trang sau">▶</button><button class="ml-auto btn" data-open="zoom"><i class="bi bi-arrows-fullscreen"></i> Phóng to</button></div>
 <div id="sheet"></div></div>

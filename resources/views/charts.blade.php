@@ -1,5 +1,5 @@
 @php
-$months=collect(range(7,0))->map(fn($i)=>($page==='report'?Carbon\Carbon::parse($to):today())->subMonthsNoOverflow($i))->map(fn($m)=>[$m->month,$in->filter(fn($x)=>$x->created_at->isSameMonth($m))->count(),$out->filter(fn($x)=>$x->created_at->isSameMonth($m))->count()]);
+$months=collect(range(7,0))->map(fn($i)=>($page==='report'?Carbon\Carbon::parse($to):today())->subMonthsNoOverflow($i))->map(fn($m)=>[$m->month,$in->filter(fn($x)=>$x->registerDate()->isSameMonth($m))->count(),$out->filter(fn($x)=>$x->registerDate()->isSameMonth($m))->count()]);
 $max=max(1,$months->max(1),$months->max(2));
 $groups=$in->groupBy(fn($x)=>$x->details['type']??'Khác')->map->count()->sortDesc();
 $at=0;$stops=[];

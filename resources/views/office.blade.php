@@ -12,6 +12,8 @@
 @if($page === 'in')
 <link rel="stylesheet" href="/incoming.css">
 <script defer src="/incoming.js"></script>
+<link rel="stylesheet" href="/incoming-register.css">
+<script defer src="/incoming-register.js"></script>
 @endif
 </head>
 <body class="page-{{ $page }}">

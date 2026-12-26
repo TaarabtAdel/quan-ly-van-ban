@@ -55,7 +55,7 @@ final class OfficeWorkspace
         $to = $request->to ?: ($page === 'report' ? today()->toDateString() : '');
         $query = mb_strtolower((string) $request->q);
         $list = $base->filter(function (Record $record) use ($request, $from, $to, $query) {
-            $day = $record->created_at->toDateString();
+            $day = $record->registerDate()->toDateString();
             $person = $this->users[$record->owner ?: $record->author];
             $text = implode(' ', [
                 $record->title, $record->code, $record->symbol,

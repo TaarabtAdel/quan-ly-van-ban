@@ -1,0 +1,86 @@
+#new.register-dialog {
+    width: min(900px, 95vw);
+    border-radius: 14px;
+    box-shadow: 0 20px 55px #13254730;
+}
+.register-dialog::backdrop { background: rgba(28, 43, 69, .4); }
+#new.register-dialog > form {
+    max-height: 94vh;
+    max-height: 94dvh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.register-title, .register-footer {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding: 15px 19px;
+    gap: 9px;
+}
+.register-title { border-bottom: 1px solid var(--line); justify-content: space-between; }
+.register-title h5 { margin: 0; font-size: 17px; }
+.register-title h5 i { color: var(--blue); margin-right: 3px; }
+.register-title button { padding: 3px 7px; color: #526079; }
+.register-footer { justify-content: flex-end; border-top: 1px solid var(--line); }
+.register-dialog .btn { font-size: 13px; padding: 8px 13px; }
+.register-footer .bi { margin-right: 4px; }
+.register-fields {
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding: 18px;
+    gap: 13px 14px;
+}
+.register-fields > label:not(.full) { grid-column: span 2; }
+.register-fields > .half-field, .register-fields > label.half-field:not(.full) { grid-column: span 3; min-width: 0; }
+.register-fields label { font-size: 13px; color: #4f596a; }
+.register-fields label > span:first-child:not(.date-field,.select2) { color: #dc3a45; }
+.register-fields input:not([type=checkbox]), .register-fields textarea,
+.register-fields .select2-selection__rendered {
+    font-size: 14px;
+    font-weight: 400;
+    color: #253249;
+}
+.register-fields input:not([type=checkbox]), .register-fields .select2-selection--single {
+    height: 38px;
+    border-color: #d5dae1;
+}
+.register-fields .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 36px; }
+.register-fields .select2-selection--single .select2-selection__arrow { height: 36px; opacity: 0; }
+.register-fields .select2:hover .select2-selection__arrow { opacity: 1; }
+.register-fields .select2-selection__placeholder, .register-fields input::placeholder { color: #929cab; }
+.register-fields .select2-selection__clear { color: #53678a; font-size: 18px; }
+.register-fields textarea { min-height: 61px; resize: vertical; }
+.sender-control, .attachment-control { display: flex; align-items: center; gap: 7px; margin-top: 5px; }
+.sender-control .select2 { flex: 1; min-width: 0; }
+.sender-control .btn { height: 38px; width: 38px; padding: 0; font-size: 16px; }
+.sender-control .field-error { position: absolute; margin-top: 52px; }
+.attachment-control .file-drop {
+    flex: none;
+    gap: 4px;
+    font-weight: 600;
+    width: auto;
+    padding: 0 10px;
+    min-height: 35px;
+    margin: 0;
+    color: #334059;
+    border: 1px solid #d5dae1;
+    background: white;
+}
+.attachment-control .file-drop:hover { background: #edf1ff; }
+.attachment-control input[type=url] { min-width: 0; margin: 0; height: 35px; }
+.attachment-control .btn { height: 35px; padding: 0 12px; }
+#add-sender { width: min(430px,92vw); }
+@media(max-width:680px) {
+    .register-fields { padding: 14px; gap: 11px; }
+    .register-fields > label:not(.full), .register-fields > .half-field,
+    .register-fields > label.half-field:not(.full) { grid-column: 1/-1; }
+    .register-title,.register-footer { padding: 11px 14px; }
+    .register-title h5 { font-size: 15px; }
+    .attachment-control { flex-wrap: wrap; }
+    .attachment-control .file-drop { width: 100%; }
+    .attachment-control input[type=url] { flex: 1; }
+}

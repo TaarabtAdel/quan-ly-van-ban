@@ -112,6 +112,39 @@ class ExampleTest extends TestCase
         $this->actingAs($this->member)->put($bookmark, ['saved' => 1])->assertNotFound();
     }
 
+    public function test_incoming_register_uses_received_year_and_keeps_the_audit_timestamp(): void
+    {
+        $this->actingAs($this->admin);
+        $fields = [
+            'title' => 'Đối chiếu số liệu',
+            'symbol' => '245/CCT-KK',
+            'type' => 'Công văn',
+            'sender' => 'Chi cục Thuế khu vực',
+            'dated' => '2024-12-22',
+            'received_on' => '2024-12-23',
+            'field' => 'Tài chính – Thuế',
+            'body' => 'Ghi chú khi tiếp nhận',
+            'reviewer' => $this->chief->id,
+            'links' => ['https://example.org/a', 'https://example.org/b'],
+        ];
+        $first = $this->createDoc('in', $fields);
+        $this->assertSame('001/ĐẾN-2024', $first->code);
+        $this->assertTrue($first->created_at->isToday());
+        $this->post(route('in.store'), $fields)->assertSessionHasErrors('symbol');
+        $second = $this->createDoc('in', ['received_on' => '2025-01-02', 'parent_id' => $first->id] + $fields);
+        $this->assertSame('001/ĐẾN-2025', $second->code);
+        $this->assertSame($first->id, $second->parent_id);
+        $this->get(route('in.show', $first))->assertOk()
+            ->assertSee('23/12/2024')->assertSeeText($fields['body'])
+            ->assertSee($fields['links'][0])->assertSee($fields['links'][1]);
+        $this->get('/report?from=2024-12-01&to=2024-12-31')->assertViewHas('in',
+            fn ($records) => $records->sole()->is($first));
+        $this->post(route('in.store'), ['links' => ['javascript:invalid']] + $fields)
+            ->assertSessionHasErrors('links.0');
+        $first->update(['secret' => true]);
+        $this->actingAs($this->member)->get(route('in.show', $first))->assertNotFound();
+    }
+
     public function test_incoming()
     {
         $this->get('/')->assertRedirect('/login');

@@ -2,7 +2,7 @@
     <span class="item-heading">
         <strong>{{ $x->label() }}</strong>
         <small title="{{ $x->code }}">Số đến {{ $x->incomingNumber() }}</small>
-        <time>{{ $x->created_at->format('d/m') }}</time>
+        <time>{{ $x->registerDate()->format('d/m') }}</time>
     </span>
     <div>{{ $x->title }}</div>
     <small class="sender"><i class="bi bi-bank2"></i> {{ $x->details['sender'] ?? '—' }}</small>

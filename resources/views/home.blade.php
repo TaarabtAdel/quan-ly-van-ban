@@ -1,13 +1,13 @@
 <div class="toolbar"><div class="mr-auto"><strong>Xin chào, {{$u->name}}.</strong> <a class="text-primary" href="{{ route('tasks.index', ['urgency' => 'danger']) }}">{{$late->count()}} văn bản</a> quá hạn, <a class="text-primary" href="{{ route('tasks.index', ['urgency' => 'warning']) }}">{{$soon->count()}}</a> sắp đến hạn.</div>
 @if(App\Models\Record::clerk($u))<a href="{{ route('in.index', ['new' => 1]) }}" class="btn btn-primary"><i class="bi bi-file-earmark-plus-fill"></i> Vào sổ văn bản đến</a>@endif<a href="{{ route('out.index', ['new' => 1]) }}" class="btn"><i class="bi bi-file-earmark-text-fill"></i> Soạn văn bản đi</a></div>
 @php
-$current=$in->filter(fn($x)=>$x->created_at->isCurrentMonth())->count();
-$diff=$current-$in->filter(fn($x)=>$x->created_at->isSameMonth(now()->subMonthNoOverflow()))->count();
+$current=$in->filter(fn($x)=>$x->registerDate()->isCurrentMonth())->count();
+$diff=$current-$in->filter(fn($x)=>$x->registerDate()->isSameMonth(now()->subMonthNoOverflow()))->count();
 @endphp
 <div class="grid">
 @foreach([['Văn bản đến tháng này',$current,($diff>=0?'↑ ':'↓ ').abs($diff).' so với tháng trước',route('in.index', ['from' => today()->startOfMonth()->toDateString()]),'file-text-fill','#435bdc'],['Đến đang xử lý',$running->count(),$in->where('status','Chờ bút phê')->count().' chờ bút phê',route('in.index', ['status' => 'Đang xử lý']),'arrow-repeat','#7552ce'],['Quá hạn xử lý',$stats['Quá hạn xử lý'],$in->filter(fn($x)=>$x->urgency()==='warning')->count().' sắp đến hạn',route('in.index', ['urgency' => 'danger']),'clock-fill','#dc3949'],['Đúng hạn năm nay',$ontime($done->filter(fn($x)=>$x->finished->isCurrentYear())).'%','Văn bản đến đã hoàn thành',route('reports.index'),'check-circle-fill','#208455']] as [$label,$n,$hint,$url,$icon,$c])
 <a href="{{$url}}" class="panel metric" style="--ink:{{$c}}"><strong><i class="bi bi-{{$icon}}"></i>{{$label}}</strong><b>{{$n}}</b><span>{{$hint}}</span>
-@if($loop->last)<progress value="{{intval($n)}}" max="100"></progress>@elseif($loop->first)<svg viewBox="0 0 100 34"><polyline fill="none" stroke="#435bdc" stroke-width="2" points="@foreach(range(6,0) as $i){{(6-$i)*16}},{{31-min(28,$in->filter(fn($x)=>$x->created_at->isSameMonth(now()->subMonthsNoOverflow($i)))->count()*3)}} @endforeach"/></svg>@endif</a>
+@if($loop->last)<progress value="{{intval($n)}}" max="100"></progress>@elseif($loop->first)<svg viewBox="0 0 100 34"><polyline fill="none" stroke="#435bdc" stroke-width="2" points="@foreach(range(6,0) as $i){{(6-$i)*16}},{{31-min(28,$in->filter(fn($x)=>$x->registerDate()->isSameMonth(now()->subMonthsNoOverflow($i)))->count()*3)}} @endforeach"/></svg>@endif</a>
 @endforeach
 @foreach(App\Models\Record::FLOW as $k=>$flow)
 <section class="panel half"><h5><i class="bi bi-{{$icons[$k]}} text-primary"></i> Quy trình {{mb_strtolower($types[$k])}}</h5><div class="flow">

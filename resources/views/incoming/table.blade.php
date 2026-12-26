@@ -16,7 +16,7 @@
                 <td>@include('incoming.tags', ['document'=>$x])</td>
                 <td>@include('due')</td>
                 <td>{{ $users[$x->owner]->name ?? '—' }}</td>
-                <td>{{ $x->created_at->format('d/m/Y') }}</td>
+                <td>{{ $x->registerDate()->format('d/m/Y') }}</td>
             </tr>
         @endforeach
     </tbody>

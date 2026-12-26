@@ -9,7 +9,7 @@ class Record extends Model
 {
     protected $guarded = [];
 
-    protected $casts = ['details' => 'array', 'files' => 'array', 'reads' => 'array', 'people' => 'array', 'due' => 'date', 'finished' => 'datetime', 'secret' => 'boolean'];
+    protected $casts = ['received_on' => 'date', 'details' => 'array', 'files' => 'array', 'reads' => 'array', 'people' => 'array', 'due' => 'date', 'finished' => 'datetime', 'secret' => 'boolean'];
 
     public const TYPES = ['in' => 'Văn bản đến', 'out' => 'Văn bản đi', 'internal' => 'Văn bản nội bộ', 'folder' => 'Hồ sơ lưu trữ', 'loan' => 'Mượn trả hồ sơ', 'form' => 'Biểu mẫu'];
 
@@ -108,9 +108,14 @@ class Record extends Model
         return $this->symbol ?: ($this->code ?: 'Chưa cấp số');
     }
 
-    public static function number($prefix)
+    public function registerDate(): \Illuminate\Support\Carbon
     {
-        $year = now()->year;
+        return $this->received_on ?? $this->created_at;
+    }
+
+    public static function number(string $prefix, ?int $year = null): string
+    {
+        $year ??= now()->year;
         $scope = "$prefix/$year";
         $q = DB::table('serials');
         $q->insertOrIgnore(['scope' => $scope, 'number' => 0]);
