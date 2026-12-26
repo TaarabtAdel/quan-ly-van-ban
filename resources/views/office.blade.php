@@ -18,7 +18,7 @@ $create=['in'=>'Vào sổ văn bản đến','out'=>'Soạn văn bản đi','int
 <header><button onclick="document.body.classList.toggle('toggle')" aria-label="Menu"><i class="bi bi-list"></i></button><strong>{{$menu[$page]}}</strong>
 <form action="/search" class="ml-auto quick"><i class="bi bi-search"></i><input name="q" placeholder="Tìm kiếm…" value="{{$r->q}}" id="find"><small>Ctrl K</small></form>
 <a class="mobile ml-auto" href="/search"><i class="bi bi-search"></i></a>
-<span class="desk">🇻🇳 VI</span><button class="desk" onclick="location.reload()" aria-label="Làm mới"><i class="bi bi-arrow-repeat"></i></button>
+@if(env('OFFICE_DEMO'))<b class="tag warning">Demo</b>@else<span class="desk">🇻🇳 VI</span>@endif<button class="desk" onclick="location.reload()" aria-label="Làm mới"><i class="bi bi-arrow-repeat"></i></button>
 <a href="/tasks" class="position-relative"><i class="bi bi-bell-fill"></i><b class="badge badge-danger">{{$mine->count()}}</b></a>
 <a href="/settings" class="d-flex align-items-center"><b class="avatar">{{$initial($u->name)}}</b><span class="desk"><strong>{{$u->name}}</strong><small>{{$u->role}}</small></span></a>
 <form method="post" action="/logout">@csrf<button title="Đăng xuất"><i class="bi bi-box-arrow-right"></i></button></form></header>

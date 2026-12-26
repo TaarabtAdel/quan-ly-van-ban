@@ -1,5 +1,9 @@
 services:
-  db:
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"
+  db: &mysql
     image: mysql:8.4
     environment:
       MYSQL_DATABASE: documents
@@ -22,6 +26,36 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     command: php artisan serve --host=0.0.0.0 --port=8000
+  demo-db:
+    <<: *mysql
+    profiles: [demo]
+    volumes: []
+    tmpfs:
+      - /var/lib/mysql
+  demo:
+    <<: *php
+    profiles: [demo]
+    volumes:
+      - .:/app
+      - /app/storage/app
+      - /app/storage/framework/sessions
+    depends_on:
+      demo-db:
+        condition: service_healthy
+    environment:
+      DB_HOST: demo-db
+      APP_URL: http://127.0.0.1:8001
+      SESSION_COOKIE: office_demo
+      SESSION_DRIVER: file
+      OFFICE_DEMO: "true"
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_MAILER: smtp
+      DRIVE_FOLDER: ""
+      FILESYSTEM_DISK: local
+    ports:
+      - "127.0.0.1:8001:8000"
+    command: sh -c 'php artisan migrate --seed && php artisan db:seed --class=DemoSeeder && php artisan serve --host=0.0.0.0 --port=8000 --no-reload'
   scheduler:
     <<: *php
     ports: []
