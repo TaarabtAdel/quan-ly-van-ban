@@ -3,7 +3,7 @@
 Mở **thư mục gốc quan-ly-van-ban** trong Cursor. Dán đoạn dưới vào Agent và thay dòng cuối bằng yêu cầu cụ thể.
 
 ```text
-Đọc @huong-dan-cursor/README.md và hai tài liệu được liên kết trong đó.
+Đọc @huong-dan-cursor/README.md và các tài liệu trong cùng thư mục.
 Kiểm tra git status, lịch sử commit và mã nguồn hiện tại trước khi sửa.
 Giữ Laravel 10, PHP 8.1, MySQL, Bootstrap 4 và giao diện tiếng Việt.
 Khi sửa giao diện, đối chiếu ảnh tương ứng trong documents/ ở cả máy tính và điện thoại.
@@ -18,6 +18,7 @@ Nhiệm vụ tiếp theo của tôi là …
 1. [Kiến trúc, nghiệp vụ và ảnh mẫu](01-kien-truc.md) chỉ ra tệp cần sửa theo từng chức năng.
 2. [Việc còn lại và kiểm thử](02-tiep-tuc.md) ghi các giới hạn và kịch bản kiểm tra.
 3. [Hướng dẫn Docker](../DOCKER.md) dành cho cài mới, cấu hình email, Drive và sao lưu.
+4. [Đối chiếu yêu cầu Ban Chỉ đạo xã](03-doi-chieu-ban-chi-dao.md) phân biệt phần đã có, phần cần bổ sung và câu hỏi cần xác nhận. Khi chuyển máy, mang theo cả HTML và DOCX trong documents/ nếu được phép.
 
 ## Chạy trên máy đã cài
 
