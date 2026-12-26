@@ -4,12 +4,12 @@
 <form class="toolbar filters">
 @if($table)<input type="hidden" name="table" value="1">@endif
 <input class="form-control flex-grow-1" name="q" placeholder="⌕  Tìm số ký hiệu, trích yếu, cơ quan…" value="{{$r->q}}">
-<select name="status" class="form-control" onchange="this.form.submit()"><option value="">Tất cả trạng thái</option>@foreach($base->pluck('status')->unique()->push($r->status)->filter()->unique() as $s)<option @selected($r->status===$s)>{{$s}}</option>@endforeach</select>
-<select name="dept" class="form-control" onchange="this.form.submit()"><option value="">Phòng ban</option>@foreach($users->pluck('department')->unique() as $dep)<option @selected($r->dept===$dep)>{{$dep}}</option>@endforeach</select>
+<select name="status" aria-label="Trạng thái" class="form-control" onchange="this.form.requestSubmit()"><option value="">Tất cả trạng thái</option>@foreach($base->pluck('status')->unique()->push($r->status)->filter()->unique() as $s)<option @selected($r->status===$s)>{{$s}}</option>@endforeach</select>
+<select name="dept" aria-label="Phòng ban" class="form-control" onchange="this.form.requestSubmit()"><option value="">Phòng ban</option>@foreach($users->pluck('department')->unique() as $dep)<option @selected($r->dept===$dep)>{{$dep}}</option>@endforeach</select>
 <button class="btn"><i class="bi bi-search"></i> Lọc</button><button type="button" class="btn" data-open="filters"><i class="bi bi-sliders"></i> Lọc thêm</button>
 <dialog id="filters"><section><h5>Lọc thêm</h5><div class="fields"><label>Từ ngày<input type="date" name="from" value="{{$from}}"></label><label>Đến ngày<input type="date" name="to" value="{{$to}}"></label>
 <label>Hạn<select name="urgency"><option value="">Tất cả</option>@foreach(['danger'=>'Quá hạn','warning'=>'Sắp đến hạn','success'=>'Trong hạn'] as $k=>$v)<option value="{{$k}}" @selected($r->urgency===$k)>{{$v}}</option>@endforeach</select></label>
-<label>Người phụ trách<select name="person"><option value="">Tất cả</option>@foreach($users as $person)<option value="{{$person->id}}" @selected($person->id==$r->person)>{{$person->name}}</option>@endforeach</select></label></div><button class="btn btn-primary">Áp dụng</button> <button type="button" class="btn" onclick="this.closest('dialog').close()">Đóng</button></section></dialog>
+<label>Người phụ trách<select name="person"><option value="">Tất cả</option>@foreach($users as $person)<option value="{{$person->id}}" data-dept="{{$person->department}}" @selected($person->id==$r->person)>{{$person->name}}</option>@endforeach</select></label></div><button class="btn btn-primary">Áp dụng</button> <button type="button" class="btn" onclick="this.closest('dialog').close()">Đóng</button></section></dialog>
 <a class="btn" title="Đặt lại" href="/{{$page}}"><i class="bi bi-arrow-counterclockwise"></i></a>
 <a class="btn" title="{{$table?'Hộp thư':'Dạng bảng'}}" href="{{request()->fullUrlWithQuery(['table'=>$table?null:1,'id'=>null,'view'=>'switch'])}}"><i class="bi bi-{{$table?'layout-sidebar-inset':'table'}}"></i></a>
 <a class="btn" href="{{request()->fullUrlWithQuery(['excel'=>1])}}"><i class="bi bi-file-earmark-excel-fill"></i> Xuất Excel</a>
@@ -49,7 +49,7 @@
 <div class="split"><div>
 <h5>Thông tin</h5>
 <dl>
-@foreach(['Số sổ'=>$d->code,'Ngày tạo'=>$d->created_at->format('d/m/Y'),'Ngày văn bản'=>$d->details['dated']??null,'Cơ quan gửi'=>$d->details['sender']??null,'Loại văn bản'=>$d->details['type']??null,'Người tạo'=>$users[$d->author]->name,'Chủ trì'=>$users[$d->owner]->name??null,'Người duyệt'=>$users[$d->reviewer]->name??null,'Kệ · Tủ · Hộp'=>$d->details['location']??null,'Số năm lưu'=>$d->details['years']??null] as $k=>$val)
+@foreach(['Số sổ'=>$d->code,'Ngày tạo'=>$d->created_at->format('d/m/Y'),'Ngày văn bản'=>!empty($d->details['dated'])?date('d/m/Y',strtotime($d->details['dated'])):null,'Cơ quan gửi'=>$d->details['sender']??null,'Loại văn bản'=>$d->details['type']??null,'Người tạo'=>$users[$d->author]->name,'Chủ trì'=>$users[$d->owner]->name??null,'Người duyệt'=>$users[$d->reviewer]->name??null,'Kệ · Tủ · Hộp'=>$d->details['location']??null,'Số năm lưu'=>$d->details['years']??null] as $k=>$val)
 @if($val)<dt>{{$k}}</dt><dd>{{$val}}</dd>@endif
 @endforeach
 @if($d->due)<dt>Thời hạn</dt><dd>@include('due',['x'=>$d])</dd>@endif

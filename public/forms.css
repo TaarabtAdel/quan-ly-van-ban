@@ -1,0 +1,88 @@
+/* Bootstrap 4 controls, shared by the inbox, reports and account screens. */
+:root{--control-border:#d8dfeb;--focus-ring:0 0 0 3px rgba(64,91,225,.13)}
+.fields label,.report form label{color:#394861;font-weight:600}
+.report form label{width:100%}
+.fields input:focus,.fields textarea:focus,.form-control:focus,
+.select2-container--default.select2-container--focus .select2-selection,
+.select2-container--default.select2-container--open .select2-selection{
+    border-color:var(--blue)!important;box-shadow:var(--focus-ring);outline:0
+}
+.fields label>.select2,.date-field{display:block;margin-top:5px;position:relative}
+.select2-container{min-width:0;max-width:100%;font-weight:400}
+.select2-container--default .select2-selection--single,
+.select2-container--default .select2-selection--multiple{
+    border:1px solid var(--control-border);border-radius:6px;min-height:35px;height:auto;
+    transition:border-color .15s,box-shadow .15s
+}
+.select2-container--default .select2-selection--single .select2-selection__rendered{
+    color:#202c44;padding:0 30px 0 11px;line-height:33px
+}
+.select2-container--default .select2-selection--single .select2-selection__arrow{height:33px;right:6px}
+.select2-container--default .select2-selection--single .select2-selection__arrow b{
+    border:solid #6b7992;border-width:0 1.5px 1.5px 0;width:7px;height:7px;transform:rotate(45deg);margin-top:-5px
+}
+.select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b{
+    border-width:0 1.5px 1.5px 0;border-color:#405be1;transform:rotate(225deg);margin-top:-2px
+}
+.filters>select+.select2{width:155px!important}
+.filters>select[name=dept]+.select2{width:140px!important}
+.select2-container--open .select2-dropdown{
+    border:1px solid var(--control-border);border-radius:8px;padding:5px;background:white;overflow:hidden;
+    box-shadow:0 10px 28px #23365724;max-width:calc(100vw - 20px)
+}
+.select2-container--default .select2-search--dropdown .select2-search__field{
+    border:1px solid var(--control-border);border-radius:5px;outline:0;padding:7px 9px;font:inherit
+}
+.select2-container--default .select2-search--dropdown .select2-search__field:focus{border-color:#7d91ec}
+.select2-results__option{padding:7px 9px;border-radius:5px;overflow-wrap:anywhere}
+.select2-container--default .select2-results__option[aria-selected=true]{background:#eef1ff;color:#304bc5;font-weight:600}
+.select2-container--default .select2-results__option--highlighted[aria-selected]{background:#405be1;color:white}
+.select2-results__option--highlighted small{color:#eef1ff}
+.select2-container--default .select2-selection--multiple .select2-selection__rendered{
+    display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 7px
+}
+.select2-container--default .select2-selection--multiple .select2-selection__choice{
+    margin:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:3px 8px;border:0;
+    border-radius:5px;color:#304bc5;background:#edf1ff
+}
+.select2-container--default .select2-selection--multiple .select2-selection__choice__remove{color:#405be1;margin-right:6px}
+.select2-container .select2-search--inline{flex:1 1 100px;min-width:0}
+.fields .select2-container input.select2-search__field:not([type=checkbox]){
+    border:0!important;box-shadow:none;padding:2px 4px;width:100%!important;margin:0;height:25px
+}
+.invalid-field .select2-selection{border-color:#ce344d}.field-error{color:#b62640;margin-top:4px}
+.date-field input[data-date-field]{width:100%;padding-right:39px!important;cursor:text;font-variant-numeric:tabular-nums}
+.date-field button{position:absolute;right:1px;top:1px;bottom:1px;width:36px;color:#5064a0;border-radius:5px}
+.date-field button:hover{color:#304bc5;background:#eef1ff}
+dialog:not(#zoom){overflow:visible}
+dialog:not(#zoom)>form,dialog#filters>section{max-height:88vh;max-height:88dvh;overflow:auto;border-radius:13px}
+.datepicker.dropdown-menu{
+    background:#fff;padding:9px;border:1px solid var(--control-border);border-radius:10px;
+    box-shadow:0 10px 30px #28385c26;font-size:13px;color:#25344f;max-height:95vh;overflow:auto
+}
+.datepicker-dropdown:before,.datepicker-dropdown:after{display:none}
+.datepicker table tr td,.datepicker table tr th{width:34px;height:30px;border-radius:6px}
+.datepicker table th.dow{color:#7c8ba6;font-size:11px}
+.datepicker table th.prev,.datepicker table th.next{font-size:21px;color:var(--blue)}
+.datepicker table tfoot th{color:var(--blue);font-size:12px}
+.datepicker table tr td.today{background:#e9efff;color:#354bb1}
+.datepicker table tr td.active.active,.datepicker table tr td.active.active:hover,
+.datepicker table tr td span.active.active{background:var(--blue);color:white;border:0}
+.datepicker table tr td.day:hover{background:#edf1fc}
+.file-drop{
+    display:flex;align-items:center;justify-content:center;gap:9px;margin-top:6px;width:100%;padding:10px;
+    background:#f7f9ff;color:#3853c3;border:1px dashed #a8b9ee;border-radius:7px;font-weight:500
+}
+.file-drop i{font-size:18px;pointer-events:none}
+.file-drop:hover,.file-drop.dragging{border-color:var(--blue);background:#edf2ff}
+.upload-list{margin:0;padding:0}
+.upload-list li{display:flex;align-items:center;gap:10px;margin-top:6px;background:#f5f7fb;padding:6px 10px;border-radius:6px}
+.upload-list span{flex:1;overflow-wrap:anywhere}
+.upload-list button{padding:2px 4px;color:#6a7891}
+.upload-list button:hover{color:#cc343d}
+@media(max-width:680px){
+    .filters>select+.select2{flex:1 1 42%;width:auto!important;max-width:50%}
+    .select2-container--default .select2-results>.select2-results__options{max-height:min(32vh,190px)}
+    .datepicker table tr td,.datepicker table tr th{height:33px;width:36px}
+    dialog:not(#zoom)>form,dialog#filters>section{padding:16px}
+}

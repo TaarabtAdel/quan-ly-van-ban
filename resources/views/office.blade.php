@@ -1,5 +1,15 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ $menu[$page] }} · Văn thư Minh An</title>
-<link rel="stylesheet" href="/bootstrap.min.css"><link rel="stylesheet" href="/icons/bootstrap-icons.min.css"><link rel="stylesheet" href="/office.css"></head>
+<link rel="stylesheet" href="/bootstrap.min.css"><link rel="stylesheet" href="/icons/bootstrap-icons.min.css"><link rel="stylesheet" href="/office.css">
+@if($part!=='home' && $page!=='help')
+<link rel="stylesheet" href="/widgets/select2.min.css">
+<link rel="stylesheet" href="/widgets/bootstrap-datepicker3.min.css">
+<link rel="stylesheet" href="/forms.css">
+@foreach(['jquery.min','select2.min','select2.vi','bootstrap-datepicker.min','bootstrap-datepicker.vi.min'] as $library)
+<script defer src="/widgets/{{$library}}.js"></script>
+@endforeach
+<script defer src="/forms.js"></script>
+@endif
+</head>
 <body>
 @php
 $icons=['home'=>'pie-chart-fill','tasks'=>'inbox-fill','report'=>'bar-chart-line-fill','in'=>'file-earmark-arrow-down-fill','out'=>'file-earmark-arrow-up-fill','internal'=>'building-fill','folder'=>'archive-fill','loan'=>'hand-index-fill','form'=>'file-earmark-fill','users'=>'tags-fill','settings'=>'gear-fill','help'=>'question-circle-fill','search'=>'search'];

@@ -15,9 +15,12 @@
 | database/migrations/2026_01_01_000000_office.php | Cấu trúc dữ liệu ban đầu. Tạo migration mới khi đổi cấu trúc đã triển khai. |
 | database/seeders/DatabaseSeeder.php, DemoSeeder.php | Tạo tài khoản cục bộ và dữ liệu minh họa tách riêng. |
 | public/office.css, public/preview.js | Bố cục responsive, in A4, xem PDF và ảnh. |
+| public/forms.js, public/forms.css, public/widgets/ | Select2 4.0.13, Bootstrap Datepicker 1.10.0 và jQuery 3.7.1 lưu cục bộ. Thanh chọn nhiều người, lịch và vùng thả tệp dùng chung cho các biểu mẫu. |
 | tests/Feature/ExampleTest.php | Kiểm thử các luồng nghiệp vụ, quyền và mô phỏng Drive. |
 
 ## Luồng dữ liệu
+
+Khi thêm trường mới, dùng select, input type="date" và input type="file" multiple trong Blade. forms.js tự nâng cấp các trường khi tải trang. Với danh sách người, đặt data-dept trên option để tìm theo phòng ban. Ngày hiển thị dd/mm/yyyy và gửi bằng trường ẩn yyyy-mm-dd. Kiểm tra cả hai định dạng khi sửa bộ lọc.
 
 - GET /{page} chọn màn hình. Tham số id mở chi tiết, table=1 chuyển sang bảng, excel=1 xuất danh sách đang lọc.
 - POST /create/{kind} và POST /step/{id}/{action} chạy trong giao dịch. Khi thêm thao tác, cập nhật cả quyền trên máy chủ, biểu mẫu, lịch sử và kiểm thử.
