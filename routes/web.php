@@ -23,5 +23,6 @@ Route::middleware('auth')->group(function(){
  $d=DB::transaction(fn()=>\App\Models\Workflow::change($r,$id,$action));
  return redirect("/$d->kind".($d->visible($r->user())?"?id=$id":''))->with('ok','Đã cập nhật quy trình.');
  })->whereNumber('id');
+ Route::post('/account',[\App\Http\Controllers\OfficeController::class,'user']);
  Route::get('/{page?}',[\App\Http\Controllers\OfficeController::class,'index']);
 });

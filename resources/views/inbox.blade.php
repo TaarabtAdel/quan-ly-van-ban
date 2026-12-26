@@ -1,0 +1,71 @@
+@if($page==='loan')
+<div class="grid mb-3">@foreach(['Đang mượn','Quá hạn trả','Chờ mượn','Đã trả'] as $s)<a class="panel metric" style="--ink:{{$colors[$loop->index]}}" href="/loan?{{$loop->index===1?'urgency=danger&status=Đang mượn':'status='.$s}}">{{$s}}<b>{{$loop->index===1?$base->where('status','Đang mượn')->filter(fn($x)=>$x->urgency()==='danger')->count():$base->where('status',$s)->count()}}</b></a>@endforeach</div>
+@endif
+<form class="toolbar filters">
+@if($table)<input type="hidden" name="table" value="1">@endif
+<input class="form-control flex-grow-1" name="q" placeholder="⌕  Tìm số ký hiệu, trích yếu, cơ quan…" value="{{$r->q}}">
+<select name="status" class="form-control" onchange="this.form.submit()"><option value="">Tất cả trạng thái</option>@foreach($base->pluck('status')->unique()->push($r->status)->filter()->unique() as $s)<option @selected($r->status===$s)>{{$s}}</option>@endforeach</select>
+<select name="dept" class="form-control" onchange="this.form.submit()"><option value="">Phòng ban</option>@foreach($users->pluck('department')->unique() as $dep)<option @selected($r->dept===$dep)>{{$dep}}</option>@endforeach</select>
+<button class="btn"><i class="bi bi-search"></i> Lọc</button><button type="button" class="btn" data-open="filters"><i class="bi bi-sliders"></i> Lọc thêm</button>
+<dialog id="filters"><section><h5>Lọc thêm</h5><div class="fields"><label>Từ ngày<input type="date" name="from" value="{{$from}}"></label><label>Đến ngày<input type="date" name="to" value="{{$to}}"></label>
+<label>Hạn<select name="urgency"><option value="">Tất cả</option>@foreach(['danger'=>'Quá hạn','warning'=>'Sắp đến hạn','success'=>'Trong hạn'] as $k=>$v)<option value="{{$k}}" @selected($r->urgency===$k)>{{$v}}</option>@endforeach</select></label>
+<label>Người phụ trách<select name="person"><option value="">Tất cả</option>@foreach($users as $person)<option value="{{$person->id}}" @selected($person->id==$r->person)>{{$person->name}}</option>@endforeach</select></label></div><button class="btn btn-primary">Áp dụng</button> <button type="button" class="btn" onclick="this.closest('dialog').close()">Đóng</button></section></dialog>
+<a class="btn" title="Đặt lại" href="/{{$page}}"><i class="bi bi-arrow-counterclockwise"></i></a>
+<a class="btn" title="{{$table?'Hộp thư':'Dạng bảng'}}" href="{{request()->fullUrlWithQuery(['table'=>$table?null:1,'id'=>null,'view'=>'switch'])}}"><i class="bi bi-{{$table?'layout-sidebar-inset':'table'}}"></i></a>
+<a class="btn" href="{{request()->fullUrlWithQuery(['excel'=>1])}}"><i class="bi bi-file-earmark-excel-fill"></i> Xuất Excel</a>
+@if(isset($create[$page])&&App\Models\Record::canCreate($page,$u))<button class="btn btn-primary" type="button" data-open="new">＋ {{$create[$page]}}</button>
+@endif
+</form>
+@if(isset($create[$page])&&App\Models\Record::canCreate($page,$u))@include('form',['op'=>'new','kind'=>$page,'caption'=>$create[$page]])@endif
+@if($r->new||($errors->any()&&old('op')==='new'))<script>document.getElementById('new')?.showModal()</script>@endif
+<div class="panel p-0 workspace {{$table?'wide':''}} {{$r->id?'opened':''}}">
+<div class="listing">
+<div class="scroll">
+@if($table)
+<table class="table table-hover text-nowrap"><thead><tr><th>Số sổ</th><th>Số ký hiệu</th><th>Trích yếu</th><th>Đơn vị / Người tạo</th><th>Trạng thái</th><th>Ngày tạo</th><th>Hạn</th><th>Phụ trách</th></tr></thead><tbody>
+@foreach($rows as $x)<tr onclick="location.href=this.querySelector('a').href"><td>{{$x->code}}</td><td><a href="/{{$x->kind}}?id={{$x->id}}"><strong>{{$x->label()}}</strong></a></td><td class="text-truncate" style="max-width:380px">{{$x->title}}</td><td>{{$x->details['sender']??$users[$x->author]->name}}</td><td><span class="tag">{{$x->status}}</span></td><td>{{$x->created_at->format('d/m/Y')}}</td><td>@include('due')</td><td>{{$users[$x->owner?:$x->author]->name}}</td></tr>@endforeach
+</tbody></table>
+@else
+@foreach($rows as $x)
+<a class="item {{$d?->id===$x->id?'chosen':''}}" href="{{request()->fullUrlWithQuery(['id'=>$x->id,'new'=>null])}}"><small class="float-right">{{$x->created_at->format('d/m')}}</small><strong>{{$x->secret?'🔒 ':''}}{{$x->label()}}</strong><div>{{$x->title}}</div><span class="tag">{{$x->status}}</span> @include('due')</a>
+@endforeach
+@endif
+@if(!$rows->count())<div class="text-muted p-4">Không có dữ liệu phù hợp.</div>@endif
+</div>
+<div class="pager">{{$list->count()}} kết quả <span class="ml-auto"></span>@for($i=max(1,$r->integer('p',1)-2);$i<=min(ceil($list->count()/$size),$r->integer('p',1)+2);$i++)<a class="btn {{$i===$r->integer('p',1)?'btn-primary':''}}" href="{{request()->fullUrlWithQuery(['p'=>$i,'id'=>null])}}">{{$i}}</a>@endfor</div>
+</div>
+@if(!$table&&$d)
+<article><a class="mobile text-primary" href="{{request()->fullUrlWithoutQuery(['id','new'])}}">← Danh sách</a>
+<div class="stamp">VĂN THƯ<br><b>{{$d->created_at->format('d/m/Y')}}</b><br>MINH AN</div>
+<small>{{$types[$d->kind]}}　<span class="tag">{{$d->status}}</span> @if($d->secret)<b class="text-danger">MẬT</b>@endif</small>
+<h4 class="mb-1 mt-2 font-weight-bold">{{$d->label()}}</h4><div class="leadline">{{$d->title}}</div>
+<div class="toolbar my-3">
+@foreach($actions as $op=>$caption)<button class="btn {{$loop->first?'btn-primary':''}}" data-open="{{$op}}"><i class="bi bi-pen"></i> {{$caption}}</button>
+@include('form',['kind'=>$d->kind])@endforeach
+@if($d->kind==='in')<a class="btn" href="/out?new=1&parent={{$d->id}}">↩ Soạn trả lời</a>@endif
+@if($d->kind==='folder')<a class="btn btn-primary" href="/loan?new=1&parent={{$d->id}}">Xin mượn</a>@endif
+</div>
+<div class="split"><div>
+<h5>Thông tin</h5>
+<dl>
+@foreach(['Số sổ'=>$d->code,'Ngày tạo'=>$d->created_at->format('d/m/Y'),'Ngày văn bản'=>$d->details['dated']??null,'Cơ quan gửi'=>$d->details['sender']??null,'Loại văn bản'=>$d->details['type']??null,'Người tạo'=>$users[$d->author]->name,'Chủ trì'=>$users[$d->owner]->name??null,'Người duyệt'=>$users[$d->reviewer]->name??null,'Kệ · Tủ · Hộp'=>$d->details['location']??null,'Số năm lưu'=>$d->details['years']??null] as $k=>$val)
+@if($val)<dt>{{$k}}</dt><dd>{{$val}}</dd>@endif
+@endforeach
+@if($d->due)<dt>Thời hạn</dt><dd>@include('due',['x'=>$d])</dd>@endif
+@foreach($d->people as $id)<dt>{{$d->kind==='internal'?'Người nhận':'Phối hợp'}}</dt><dd>{{$users[$id]->name}} @if($d->kind==='internal')· {{$d->reads[$id]??'Chưa đọc'}}@endif</dd>@endforeach
+</dl>
+@if($d->details['body']??null)<p style="white-space:pre-wrap">{{$d->details['body']}}</p>@endif
+@foreach($all->filter(fn($z)=>in_array($z->id,[$d->folder_id,$d->parent_id])||$z->parent_id===$d->id||$z->folder_id===$d->id) as $rel)
+<a class="text-primary d-block mb-2" href="/{{$rel->kind}}?id={{$rel->id}}"><i class="bi bi-link-45deg"></i> {{$rel->label()}} · {{$rel->title}}</a>@endforeach
+<hr><h5>Luồng xử lý</h5>
+@foreach($steps as $step)
+@php $snap=json_decode($step->snapshot,true); @endphp
+<details><summary><small class="float-right">{{date('d/m H:i',strtotime($step->created_at))}}</small><strong>{{$users[$step->actor]->name}}</strong> · {{$step->action}}<div>{{$step->note}}</div></summary>
+<div class="p-2 bg-light">{{$snap['status']}} · {{$snap['title']}}<br>{{$users[$snap['owner']]->name??''}} {{$users[$snap['reviewer']]->name??''}} {{substr($snap['due']??'',0,10)}}<br>{{$snap['details']['body']??''}}</div></details>
+@endforeach</div>
+<div><h5>Tệp đính kèm</h5>
+@if($d->details['link']??null)<a class="btn text-primary mb-2" target="_blank" rel="noopener noreferrer" href="{{$d->details['link']}}">↗ Mở liên kết tài liệu</a>@endif
+@forelse($d->files as $i=>$file)<div class="file"><i class="bi bi-file-earmark-fill text-danger"></i><a class="text-truncate flex-fill" href="/file/{{$d->id}}/{{$i}}" target="preview">{{$file['name']}}</a><a title="Tải về" href="/file/{{$d->id}}/{{$i}}?download=1"><i class="bi bi-download"></i></a></div>@empty<small>Chưa có tệp đính kèm.</small>@endforelse
+@if(count($d->files))<iframe title="Xem trước" name="preview" src="{{in_array($d->files[0]['mime'],['application/pdf','image/png','image/jpeg'])?'/file/'.$d->id.'/0':'about:blank'}}"></iframe>@endif
+</div></div></article>
+@endif</div>

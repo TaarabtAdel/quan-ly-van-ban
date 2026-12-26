@@ -1,0 +1,1 @@
+@if($x->due)<span class="tag {{$x->urgency()}}">{{$x->urgency()==='danger'?($x->kind==='folder'?'Hết hạn lưu':'Quá hạn').' · ':''}}{{$x->due->format('d/m/Y')}}</span>@endif
