@@ -7,7 +7,7 @@
 @foreach(['jquery.min','select2.min','select2.vi','bootstrap-datepicker.min','bootstrap-datepicker.vi.min'] as $library)
 <script defer src="/widgets/{{$library}}.js"></script>
 @endforeach
-<script defer src="/forms.js"></script>
+<script defer src="{{ asset('forms.js') }}?v={{ filemtime(public_path('forms.js')) }}"></script>
 @endif
 @if($page === 'in')
 <link rel="stylesheet" href="/incoming.css">

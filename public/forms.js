@@ -40,6 +40,24 @@
         });
         const $box = $select.next('.select2');
         $box.find('.select2-selection').attr('aria-label', name);
+        // A wrapping label forwards clicks on Select2 to the original native select.
+        for (const label of select.labels) {
+            label.addEventListener('click', event => {
+                if (!$select.hasClass('select2-hidden-accessible') || event.target === select) return;
+                if (event.target.closest('input, button, a')) return;
+                event.preventDefault();
+                if (!$box[0].contains(event.target)) $select.select2('open');
+            });
+        }
+        // A wrapping label forwards clicks on Select2 to the original native select.
+        for (const label of select.labels) {
+            label.addEventListener('click', event => {
+                if (!$select.hasClass('select2-hidden-accessible') || event.target === select) return;
+                if (event.target.closest('input, button, a')) return;
+                event.preventDefault();
+                if (!$box[0].contains(event.target)) $select.select2('open');
+            });
+        }
         $select.on('select2:open', function () {
             const search = select.multiple ? $box.find('input')[0]
                 : (dialog || document).querySelector('.select2-dropdown .select2-search__field');
