@@ -23,7 +23,7 @@
 <div class="scroll">
 @if($table)
 <table class="table table-hover text-nowrap"><thead><tr><th>Số sổ</th><th>Số ký hiệu</th><th>Trích yếu</th><th>Đơn vị / Người tạo</th><th>Trạng thái</th><th>Ngày tạo</th><th>Hạn</th><th>Phụ trách</th></tr></thead><tbody>
-@foreach($rows as $x)<tr onclick="location.href=this.querySelector('a').href"><td>{{$x->code}}</td><td><a href="/{{$x->kind}}?id={{$x->id}}"><strong>{{$x->label()}}</strong></a></td><td class="text-truncate" style="max-width:380px">{{$x->title}}</td><td>{{$x->details['sender']??$users[$x->author]->name}}</td><td><span class="tag">{{$x->status}}</span></td><td>{{$x->created_at->format('d/m/Y')}}</td><td>@include('due')</td><td>{{$users[$x->owner?:$x->author]->name}}</td></tr>@endforeach
+@foreach($rows as $x)<tr onclick="location.href=this.querySelector('a').href"><td>{{$x->code}}</td><td><a href="/{{$x->kind}}?id={{$x->id}}"><strong>{{$x->label()}}</strong></a></td><td class="text-truncate" style="max-width:380px">@if($x->kind==='loan'){{$all[$x->parent_id]->title??''}} · @endif{{$x->title}}</td><td>{{$x->details['sender']??$users[$x->author]->name}}</td><td><span class="tag">{{$x->status}}</span></td><td>{{$x->created_at->format('d/m/Y')}}</td><td>@include('due')</td><td>{{$users[$x->owner?:$x->author]->name}}</td></tr>@endforeach
 </tbody></table>
 @else
 @foreach($rows as $x)
@@ -39,6 +39,7 @@
 <div class="stamp">VĂN THƯ<br><b>{{$d->created_at->format('d/m/Y')}}</b><br>MINH AN</div>
 <small>{{$types[$d->kind]}}　<span class="tag">{{$d->status}}</span> @if($d->secret)<b class="text-danger">MẬT</b>@endif</small>
 <h4 class="mb-1 mt-2 font-weight-bold">{{$d->label()}}</h4><div class="leadline">{{$d->title}}</div>
+@if($d->kind==='internal'&&!$r->id&&in_array($u->id,$d->people)&&!isset($d->reads[$u->id]))<a class="btn mt-2" href="/internal?id={{$d->id}}">Xác nhận đã đọc</a>@endif
 <div class="toolbar my-3">
 @foreach($actions as $op=>$caption)<button class="btn {{$loop->first?'btn-primary':''}}" data-open="{{$op}}"><i class="bi bi-pen"></i> {{$caption}}</button>
 @include('form',['kind'=>$d->kind])@endforeach
@@ -55,7 +56,7 @@
 @foreach($d->people as $id)<dt>{{$d->kind==='internal'?'Người nhận':'Phối hợp'}}</dt><dd>{{$users[$id]->name}} @if($d->kind==='internal')· {{$d->reads[$id]??'Chưa đọc'}}@endif</dd>@endforeach
 </dl>
 @if($d->details['body']??null)<p style="white-space:pre-wrap">{{$d->details['body']}}</p>@endif
-@foreach($all->filter(fn($z)=>in_array($z->id,[$d->folder_id,$d->parent_id])||$z->parent_id===$d->id||$z->folder_id===$d->id) as $rel)
+@foreach($all->filter(fn($z)=>in_array($z->id,[$d->folder_id,$d->parent_id])||($z->parent_id===$d->id && $d->kind!=='folder')) as $rel)
 <a class="text-primary d-block mb-2" href="/{{$rel->kind}}?id={{$rel->id}}"><i class="bi bi-link-45deg"></i> {{$rel->label()}} · {{$rel->title}}</a>@endforeach
 <hr><h5>Luồng xử lý</h5>
 @foreach($steps as $step)
@@ -63,7 +64,15 @@
 <details><summary><small class="float-right">{{date('d/m H:i',strtotime($step->created_at))}}</small><strong>{{$users[$step->actor]->name}}</strong> · {{$step->action}}<div>{{$step->note}}</div></summary>
 <div class="p-2 bg-light">{{$snap['status']}} · {{$snap['title']}}<br>{{$users[$snap['owner']??0]->name??''}} {{$users[$snap['reviewer']??0]->name??''}} {{substr($snap['due']??'',0,10)}}<br>{{$snap['details']['body']??''}}</div></details>
 @endforeach</div>
-<div><h5>Tệp đính kèm</h5>
+<div>
+@if($d->kind==='folder')
+@php $contents=$all->where('folder_id',$d->id); @endphp
+<h5>Văn bản trong hồ sơ ({{$contents->count()}})</h5>
+<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Số ký hiệu</th><th>Ngày</th><th>Trích yếu</th></tr></thead><tbody>
+@forelse($contents as $doc)<tr><td><a class="text-primary" href="/{{$doc->kind}}?id={{$doc->id}}">{{$doc->label()}}</a></td><td>{{$doc->created_at->format('d/m/Y')}}</td><td>{{$doc->title}}</td></tr>@empty<tr><td colspan="3">Chưa có văn bản trong hồ sơ.</td></tr>@endforelse</tbody></table></div>
+<h5>Mượn trả hồ sơ</h5>@foreach($all->where('parent_id',$d->id) as $loan)<a class="d-block mb-2" href="/loan?id={{$loan->id}}">{{$users[$loan->author]->name}} · {{$loan->status}} @include('due',['x'=>$loan])</a>@endforeach<hr>
+@endif
+<h5>Tệp đính kèm</h5>
 @if($d->details['link']??null)<a class="btn text-primary mb-2" target="_blank" rel="noopener noreferrer" href="{{$d->details['link']}}">↗ Mở liên kết tài liệu</a>@endif
 @forelse($d->files as $i=>$file)<div class="file"><i class="bi bi-file-earmark-fill text-danger"></i><a class="text-truncate flex-fill" href="/file/{{$d->id}}/{{$i}}" data-mime="{{$file['mime']}}" target="_blank">{{$file['name']}}</a><a title="Tải về" href="/file/{{$d->id}}/{{$i}}?download=1"><i class="bi bi-download"></i></a></div>@empty<small>Chưa có tệp đính kèm.</small>@endforelse
 @if(count($d->files))
