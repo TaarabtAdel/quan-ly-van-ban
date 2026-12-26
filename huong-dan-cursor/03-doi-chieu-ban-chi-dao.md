@@ -7,6 +7,8 @@ Ngày 26/12/2026, đối chiếu ứng dụng tại commit 44e9647 với hai t�
 
 **Kết luận:** Dự án đáp ứng một phần nghiệp vụ tiếp nhận, giao xử lý và theo dõi văn bản. Chưa đủ cho một kỳ báo cáo Ban Chỉ đạo. Giữ Laravel, MySQL, Bootstrap 4 và giao diện hộp thư hiện có. Phát triển thêm nghiệp vụ trên nền này.
 
+Quy tắc đang chạy trong bản HTML (vai trò, trạng thái nhiệm vụ, chặn tự duyệt, kỳ báo cáo và tám mục tờ trình) được ghi lại ở [05-hop-dong-ban-chi-dao.md](05-hop-dong-ban-chi-dao.md). Lập trình bám hợp đồng đó. Các ô còn thiếu mẫu gốc vẫn nằm ở mục xác nhận bên dưới.
+
 ## Năm phân hệ theo mục 3 của DOCX
 
 | Phân hệ | Dùng lại được | Khoảng trống |

@@ -40,7 +40,7 @@ Quản trị và Văn thư có quyền văn thư. Quản trị, Lãnh đạo và
 
 ## Đối chiếu giao diện
 
-Ảnh trong documents/ có cùng tiền tố và khác số cuối. Các ghi chú vàng, mũi tên và khung điện thoại là phần thuyết minh của ảnh. Tên view dưới đây nằm trong resources/views/ và có đuôi .blade.php.
+Từng ảnh, nhãn cần lấy và chỗ mã đang lệch ảnh nằm ở [04-anh-mau-van-thu.md](04-anh-mau-van-thu.md). Ghi chú vàng, mũi tên và khung điện thoại là thuyết minh. Tên view dưới đây nằm trong resources/views/ và có đuôi .blade.php.
 
 | Ảnh | Màn hình | View |
 |---|---|---|
