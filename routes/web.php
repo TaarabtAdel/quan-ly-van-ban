@@ -1,39 +1,57 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\ArchiveController;
+use App\Http\Controllers\AttachmentController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\IncomingDocumentController;
+use App\Http\Controllers\InternalDocumentController;
+use App\Http\Controllers\LoanController;
+use App\Http\Controllers\OutgoingDocumentController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TemplateController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\WorkflowController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/login', 'login')->name('login');
-Route::post('/login', function (Request $r) {
-    $r->validate(['email' => 'required|string', 'password' => 'required|string']);
-    $email = str_contains($r->email, '@') ? $r->email : $r->email.'@example.test';
-    if (! Auth::attempt(['email' => $email, 'password' => $r->password])) {
-        return back()->withErrors('Tên đăng nhập hoặc mật khẩu không đúng.');
-    }
-    $r->session()->regenerate();
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.store');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    return redirect()->intended('/');
-})->middleware('throttle:10,1');
-Route::post('/logout', function (Request $r) {
-    Auth::logout();
-    $r->session()->invalidate();
-    $r->session()->regenerateToken();
-
-    return redirect('/login');
-});
 Route::middleware('auth')->group(function () {
-    Route::get('/file/{record}/{index}', [\App\Models\Attachments::class, 'open'])->whereNumber('index');
-    Route::post('/create/{kind}', function (Request $r, $kind) {
-        $d = DB::transaction(fn () => \App\Models\Workflow::create($r, $kind));
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/home', [DashboardController::class, 'index'])->name('home');
+    Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
+    Route::get('/search', [SearchController::class, 'index'])->name('search');
+    Route::get('/report', [ReportController::class, 'index'])->name('reports.index');
 
-        return redirect("/$kind?id=$d->id")->with('ok', 'Đã lưu thành công.');
-    });
-    Route::post('/step/{id}/{action}', function (Request $r, $id, $action) {
-        $d = DB::transaction(fn () => \App\Models\Workflow::change($r, $id, $action));
+    Route::get('/in', [IncomingDocumentController::class, 'index'])->name('in.index');
+    Route::post('/create/in', [IncomingDocumentController::class, 'store'])->name('in.store');
 
-        return redirect("/$d->kind".($d->visible($r->user()) ? "?id=$id" : ''))->with('ok', 'Đã cập nhật quy trình.');
-    })->whereNumber('id');
-    Route::post('/account', [\App\Http\Controllers\OfficeController::class, 'user']);
-    Route::get('/{page?}', [\App\Http\Controllers\OfficeController::class, 'index']);
+    Route::get('/out', [OutgoingDocumentController::class, 'index'])->name('out.index');
+    Route::post('/create/out', [OutgoingDocumentController::class, 'store'])->name('out.store');
+
+    Route::get('/internal', [InternalDocumentController::class, 'index'])->name('internal.index');
+    Route::post('/create/internal', [InternalDocumentController::class, 'store'])->name('internal.store');
+
+    Route::get('/folder', [ArchiveController::class, 'index'])->name('folder.index');
+    Route::post('/create/folder', [ArchiveController::class, 'store'])->name('folder.store');
+
+    Route::get('/loan', [LoanController::class, 'index'])->name('loan.index');
+    Route::post('/create/loan', [LoanController::class, 'store'])->name('loan.store');
+
+    Route::get('/form', [TemplateController::class, 'index'])->name('form.index');
+    Route::post('/create/form', [TemplateController::class, 'store'])->name('form.store');
+
+    Route::get('/file/{record}/{index}', [AttachmentController::class, 'show'])
+        ->whereNumber(['record', 'index'])->name('attachments.show');
+    Route::post('/step/{id}/{action}', [WorkflowController::class, 'update'])
+        ->whereNumber('id')->name('workflow.update');
+
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::post('/account', [UserController::class, 'save'])->name('users.save');
+    Route::get('/settings', [UserController::class, 'settings'])->name('settings');
+    Route::get('/help', [UserController::class, 'help'])->name('help');
 });
