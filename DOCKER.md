@@ -45,4 +45,14 @@ Tài khoản cục bộ ban đầu gồm admin (Quản trị), lanhdao (Lãnh đ
 
 ## Kiểm thử
 
+### Bộ mẫu Ban Chỉ đạo xã
+
+Bản demo mới nạp thêm 61 bản ghi cấp xã. Trên bản chính cục bộ, chỉ chạy lệnh dưới khi muốn có dữ liệu minh họa trong sổ chính. Các bản ghi có tiền tố `[Mẫu xã]` và dấu `details.sample = bcd-xa-v1`. Chúng được tính vào báo cáo, số việc và nhắc hạn. Đây là dữ liệu văn thư, chưa có chỉ tiêu theo kỳ.
+
+```powershell
+docker compose exec app php artisan db:seed --class=CommuneDemoSeeder
+```
+
+Seeder dùng 5 tài khoản mẫu theo email và bỏ qua toàn bộ lần nạp nếu vẫn còn bản ghi có dấu trên. Không chạy migrate:fresh để nạp mẫu.
+
 `docker compose exec app php artisan test` dùng SQLite trong bộ nhớ và mô phỏng Drive. Giao diện và dữ liệu vận hành dùng MySQL. Thư viện trình duyệt được lưu tại public, không cần chạy Vite.

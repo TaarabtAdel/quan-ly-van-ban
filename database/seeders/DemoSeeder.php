@@ -49,5 +49,6 @@ class DemoSeeder extends Seeder
                 }
             }
         });
+        $this->call(CommuneDemoSeeder::class);
     }
 }
