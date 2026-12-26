@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Record;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 class Workflow
@@ -41,6 +42,34 @@ class Workflow
         }
 
         return $actions;
+    }
+
+    public static function waitingFor(Record $record, Collection $users): ?array
+    {
+        $reviewer = $users->get($record->reviewer)?->name;
+        $author = $users->get($record->author)?->name;
+        $pending = match ($record->status) {
+            'Chờ bút phê' => [$reviewer, 'Bút phê, giao xử lý'],
+            'Đang xử lý' => [$users->get($record->owner)?->name, 'Báo cáo kết quả'],
+            'Chờ duyệt kết quả' => [$reviewer, 'Duyệt kết quả'],
+            'Dự thảo' => [$author, 'Trình duyệt'],
+            'Chờ duyệt' => [$reviewer, 'Duyệt, ký'],
+            'Chờ cấp số' => ['Văn thư', 'Cấp số, phát hành'],
+            'Chờ mượn' => ['Văn thư', 'Duyệt mượn hồ sơ'],
+            'Đang mượn' => [$author, 'Trả hồ sơ'],
+            'Đã gửi' => [
+                $users->only(array_diff($record->people, array_keys($record->reads)))
+                    ->pluck('name')->join(', '),
+                'Đọc văn bản',
+            ],
+            default => null,
+        };
+
+        if (empty($pending[0])) {
+            return null;
+        }
+
+        return ['person' => $pending[0], 'action' => $pending[1]];
     }
 
     public static function leader(Request $request): int

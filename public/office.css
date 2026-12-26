@@ -44,3 +44,67 @@ nav,.mobile,.toggle aside{display:none}.toggle{margin-left:0}
 @media(max-width:680px){body{font-size:12px}.grid .chart{grid-column:span 2}.metric svg,.metric progress,.stamp{display:none}.metric i{margin-right:3px;width:18px}.metric span{font-size:10px}.panel{padding:10px}.flow a{font-size:10px;padding-left:3%}.toolbar{gap:5px}.filters select{flex:1 1 42%;max-width:50%}.filters input.form-control{width:100%}.workspace{display:block;height:auto}.workspace:not(.wide) article,.opened:not(.wide) .listing{display:none}.opened:not(.wide) article{display:block}article{padding:14px}.scroll{max-height:68vh}.fields{grid-template-columns:100%}.paper{padding:12px}.ring{max-width:150px}nav{display:flex;position:fixed;inset:auto 0 0;background:white;justify-content:space-around;text-align:center;padding:9px 0;box-shadow:0 -2px 15px #1a30550d;z-index:3;font-size:11px}nav i{display:block;font-size:18px}.feed a>small{display:none}}
 @page{size:A4;margin:13mm}
 @media print{body{margin:0;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}aside,nav,header,.no-print,.alert{display:none!important}.report{display:block}.panel,main{padding:0;border:none;box-shadow:none}.paper{min-height:0}.chart{overflow:visible;break-inside:avoid}.table thead th{position:static}}
+
+/* Workflow history in the document detail pane */
+.workflow-log {
+    container-type: inline-size;
+    scroll-margin-bottom: 80px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    color: #2e3b50;
+}
+.workflow-log h5 { margin-bottom: 8px; }
+.workflow-row {
+    display: grid;
+    grid-template-columns: 29px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 49px;
+    padding: 9px 0;
+    font-size: 12.5px;
+}
+.workflow-waiting { grid-template-columns:29px minmax(0,1fr); }
+.workflow-icon {
+    display: grid;
+    place-items: center;
+    width: 29px;
+    height: 29px;
+    border-radius: 50%;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+.workflow-waiting .workflow-icon {
+    border: 2px dashed #ce902f;
+    color: #bc7917;
+    font-size: 13px;
+    background: #fffcf5;
+}
+.workflow-waiting small, .workflow-action, .workflow-entry time {
+    font-size: 11.5px;
+    color: #687386;
+}
+.workflow-entry { padding: 0; border: 0; border-top: 1px dashed #e0e5ed; }
+.workflow-entry summary { list-style: none; }
+.workflow-entry summary::-webkit-details-marker { display: none; }
+.workflow-entry summary:hover strong, .workflow-entry[open] summary strong { color: var(--blue); }
+.workflow-action { margin-left: 5px; }
+.workflow-entry time { white-space: nowrap; font-size: 11px; }
+.workflow-icon.tone-0 { background: #fae4f6; color: #894876; }
+.workflow-icon.tone-1 { background: #e0f2ec; color: #246a56; }
+.workflow-icon.tone-2 { background: #e7ecff; color: #465ca1; }
+.workflow-icon.tone-3 { background: #fff1d8; color: #866224; }
+.workflow-note, .workflow-snapshot {
+    margin: 0 0 10px 39px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #f6f8fc;
+    font-size: 12px;
+    white-space: pre-line;
+}
+.workflow-snapshot { background: #eef3ff; white-space: normal; }
+@container (max-width: 345px) {
+    .workflow-entry summary { grid-template-columns:29px minmax(0,1fr); row-gap:2px; }
+    .workflow-entry .workflow-icon { grid-row:span 2; }
+    .workflow-entry time { grid-column:2; }
+}

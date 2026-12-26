@@ -53,6 +53,7 @@ final class Inbox
             'folders' => $workspace->records->where('kind', 'folder'),
             'actions' => $actions,
             'steps' => $steps,
+            'waiting' => $record ? Workflow::waitingFor($record, $workspace->users) : null,
         ]);
     }
 

@@ -58,12 +58,8 @@
 @if($d->details['body']??null)<p style="white-space:pre-wrap">{{$d->details['body']}}</p>@endif
 @foreach($all->filter(fn($z)=>in_array($z->id,[$d->folder_id,$d->parent_id])||($z->parent_id===$d->id && $d->kind!=='folder')) as $rel)
 <a class="text-primary d-block mb-2" href="{{ route($rel->kind.'.show', $rel) }}"><i class="bi bi-link-45deg"></i> {{$rel->label()}} · {{$rel->title}}</a>@endforeach
-<hr><h5>Luồng xử lý</h5>
-@foreach($steps as $step)
-@php $snap=json_decode($step->snapshot,true); @endphp
-<details><summary><small class="float-right">{{date('d/m H:i',strtotime($step->created_at))}}</small><strong>{{$users[$step->actor]->name}}</strong> · {{$step->action}}<div>{{$step->note}}</div></summary>
-<div class="p-2 bg-light">{{$snap['status']}} · {{$snap['title']}}<br>{{$users[$snap['owner']??0]->name??''}} {{$users[$snap['reviewer']??0]->name??''}} {{substr($snap['due']??'',0,10)}}<br>{{$snap['details']['body']??''}}</div></details>
-@endforeach</div>
+@include('workflow-timeline')
+</div>
 <div>
 @if($d->kind==='folder')
 @php $contents=$all->where('folder_id',$d->id); @endphp
