@@ -65,7 +65,12 @@
 @endforeach</div>
 <div><h5>Tệp đính kèm</h5>
 @if($d->details['link']??null)<a class="btn text-primary mb-2" target="_blank" rel="noopener noreferrer" href="{{$d->details['link']}}">↗ Mở liên kết tài liệu</a>@endif
-@forelse($d->files as $i=>$file)<div class="file"><i class="bi bi-file-earmark-fill text-danger"></i><a class="text-truncate flex-fill" href="/file/{{$d->id}}/{{$i}}" target="preview">{{$file['name']}}</a><a title="Tải về" href="/file/{{$d->id}}/{{$i}}?download=1"><i class="bi bi-download"></i></a></div>@empty<small>Chưa có tệp đính kèm.</small>@endforelse
-@if(count($d->files))<iframe title="Xem trước" name="preview" src="{{in_array($d->files[0]['mime'],['application/pdf','image/png','image/jpeg'])?'/file/'.$d->id.'/0':'about:blank'}}"></iframe>@endif
+@forelse($d->files as $i=>$file)<div class="file"><i class="bi bi-file-earmark-fill text-danger"></i><a class="text-truncate flex-fill" href="/file/{{$d->id}}/{{$i}}" data-mime="{{$file['mime']}}" target="_blank">{{$file['name']}}</a><a title="Tải về" href="/file/{{$d->id}}/{{$i}}?download=1"><i class="bi bi-download"></i></a></div>@empty<small>Chưa có tệp đính kèm.</small>@endforelse
+@if(count($d->files))
+<div id="viewer" hidden><div class="d-flex align-items-center mb-2"><button id="prev" aria-label="Trang trước">◀</button><small class="mx-2" id="pages"></small><button id="next" aria-label="Trang sau">▶</button><button class="ml-auto btn" data-open="zoom"><i class="bi bi-arrows-fullscreen"></i> Phóng to</button></div>
+<div id="sheet"></div></div>
+<dialog id="zoom" style="width:min(960px,96vw)"><section><button class="float-right btn" onclick="this.closest('dialog').close()">Đóng</button><a id="save" class="btn btn-primary">Tải về</a><div id="paper" class="mt-2"></div></section></dialog>
+<script type="module" src="/preview.js"></script>
+@endif
 </div></div></article>
 @endif</div>

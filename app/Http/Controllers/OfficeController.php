@@ -66,7 +66,7 @@ class OfficeController extends Controller {
  $d=$r->id?($base[$r->id]??abort(404)):($table?null:$rows->first());
  $actions=$steps=[];
  if($d&&!in_array($page,['home','report'])&&!$r->has('new')){
- if($d->kind==='internal'&&in_array($u->id,$d->people)&&!isset($d->reads[$u->id])){
+ if($r->id&&$d->kind==='internal'&&in_array($u->id,$d->people)&&!isset($d->reads[$u->id])){
  DB::transaction(function()use($d,$u){
  $fresh=Record::lockForUpdate()->findOrFail($d->id);
  $fresh->reads=$fresh->reads+[$u->id=>now()->format('d/m/Y H:i')];$fresh->save();$d->refresh();

@@ -41,7 +41,7 @@ class Record extends Model {
  $q=DB::table('serials');
  $q->insertOrIgnore(['scope'=>$scope,'number'=>0]);
  $q->where('scope',$scope)->increment('number');
- return sprintf('%03d/%s-%s',$q->value('number'),$prefix,$year);
+ return sprintf('%03d/%s-%s',$q->lockForUpdate()->value('number'),$prefix,$year);
  }
  public function logStep($action,$note=null){
  DB::table('steps')->insert(['record_id'=>$this->id,'actor'=>auth()->id()?:$this->author,'action'=>$action,'note'=>$note,'snapshot'=>$this->toJson(),'created_at'=>now()]);
