@@ -26,6 +26,13 @@ abstract class RecordController extends Controller
         return $inbox->render($request, $this->kind());
     }
 
+    final public function show(RecordFilterRequest $request, Inbox $inbox, Record $record): View|Response
+    {
+        abort_unless($record->kind === $this->kind(), 404);
+
+        return $inbox->render($request, $this->kind(), $record);
+    }
+
     final public function store(Request $request): RedirectResponse
     {
         $kind = $this->kind();
@@ -61,7 +68,7 @@ abstract class RecordController extends Controller
             return $record;
         });
 
-        return redirect("/$kind?id=$record->id")->with('ok', 'Đã lưu thành công.');
+        return to_route($kind.'.show', $record)->with('ok', 'Đã lưu thành công.');
     }
 
     protected function linkParent(Record $record, Request $request, string $kind): void

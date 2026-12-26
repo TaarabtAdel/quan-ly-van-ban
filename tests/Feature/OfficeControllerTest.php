@@ -73,7 +73,7 @@ class OfficeControllerTest extends TestCase
         $leader = User::factory()->create(['role' => 'Lãnh đạo']);
         $this->actingAs($clerk);
         foreach (['Công khai', 'Riêng tư', 'Kỳ trước'] as $index => $title) {
-            $this->post('/create/in', [
+            $this->post(route('in.store'), [
                 'title' => $title,
                 'symbol' => 'BC-'.$index,
                 'sender' => 'Văn phòng',
@@ -85,7 +85,7 @@ class OfficeControllerTest extends TestCase
         Record::where('symbol', 'BC-2')->update(['created_at' => today()->subDay()]);
 
         $this->actingAs($viewer);
-        foreach (['/', '/home', '/report', '/search', '/in'] as $path) {
+        foreach (['/', '/home', '/report', '/search', '/van-ban-den'] as $path) {
             $this->get($path.'?from='.today()->toDateString())
                 ->assertOk()
                 ->assertViewHas('list', fn ($list) => $list->pluck('title')->all() === ['Công khai'])
@@ -100,17 +100,17 @@ class OfficeControllerTest extends TestCase
     {
         $sender = User::factory()->create();
         $recipient = User::factory()->create();
-        $this->actingAs($sender)->post('/create/internal', [
+        $this->actingAs($sender)->post(route('internal.store'), [
             'title' => 'Lịch làm việc',
             'people' => [$recipient->id],
         ])->assertSessionHasNoErrors();
         $document = Record::sole();
         $this->actingAs($recipient);
-        foreach (['/internal', '/tasks', '/report', '/internal?table=1', '/internal?excel=1'] as $path) {
+        foreach (['/van-ban-noi-bo', '/tasks', '/report', '/van-ban-noi-bo?table=1', '/van-ban-noi-bo?excel=1'] as $path) {
             $this->get($path)->assertOk();
             $this->assertSame([], $document->fresh()->reads);
         }
-        $this->get('/internal?id='.$document->id)->assertOk();
+        $this->get(route('internal.show', $document))->assertOk();
         $this->assertArrayHasKey($recipient->id, $document->fresh()->reads);
         $this->assertNotNull($document->fresh()->finished);
     }

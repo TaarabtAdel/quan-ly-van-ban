@@ -1,4 +1,4 @@
-<dialog id="{{$op}}"><form method="post" enctype="multipart/form-data" action="{{$op==='new'?'/create/'.$kind:'/step/'.$d->id.'/'.$op}}">@csrf<input type="hidden" name="op" value="{{$op}}">
+<dialog id="{{$op}}"><form method="post" enctype="multipart/form-data" action="{{ $op === 'new' ? route($kind.'.store') : route('workflow.update', [$d, $op]) }}">@csrf<input type="hidden" name="op" value="{{$op}}">
 <h5><button class="float-right" type="button" onclick="this.closest('dialog').close()">✕</button><i class="bi bi-pencil-square text-primary"></i> {{$caption}}</h5>
 @if($errors->any()&&old('op')===$op)<div class="alert alert-danger">{{$errors->first()}}</div>@endif
 <div class="fields">

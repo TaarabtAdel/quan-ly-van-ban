@@ -1,6 +1,6 @@
 <div class="report"><section class="panel no-print"><h5>Kỳ báo cáo</h5><div class="d-flex flex-wrap mb-3">
 @foreach(['Tất cả'=>[$all->min('created_at')?:today(),today()],'Hôm nay'=>[today(),today()],'Tháng này'=>[today()->startOfMonth(),today()],'Tháng trước'=>[today()->subMonthNoOverflow()->startOfMonth(),today()->startOfMonth()->subDay()],'Quý này'=>[today()->startOfQuarter(),today()],'Năm nay'=>[today()->startOfYear(),today()]] as $title=>[$a,$b])
-<a class="btn mb-1 mr-1" href="/report?from={{$a->toDateString()}}&to={{$b->toDateString()}}">{{$title}}</a>@endforeach</div>
+<a class="btn mb-1 mr-1" href="{{ route('reports.index', ['from' => $a->toDateString(), 'to' => $b->toDateString()]) }}">{{$title}}</a>@endforeach</div>
 <form><label>Từ ngày<input class="form-control" type="date" name="from" value="{{$from}}"></label>
 <label>Đến ngày<input class="form-control" type="date" name="to" value="{{$to}}"></label><button class="btn btn-block mb-3">Xem báo cáo</button></form><h5>Tổng hợp nhanh</h5>
 @foreach($stats as $label=>$value)<div class="mb-2"><b class="float-right">{{$value}}</b>{{$label}}</div>@endforeach<hr>

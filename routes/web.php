@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IncomingDocumentController;
 use App\Http\Controllers\InternalDocumentController;
+use App\Http\Controllers\LegacyRecordController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\OutgoingDocumentController;
 use App\Http\Controllers\ReportController;
@@ -24,26 +25,29 @@ Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/home', [DashboardController::class, 'index'])->name('home');
     Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
-    Route::get('/search', [SearchController::class, 'index'])->name('search');
+    Route::get('/search', [SearchController::class, 'index'])->name('search.index');
+    Route::get('/tasks/{record}', [TaskController::class, 'show'])->whereNumber('record')->name('tasks.show');
+    Route::get('/search/{record}', [SearchController::class, 'show'])->whereNumber('record')->name('search.show');
     Route::get('/report', [ReportController::class, 'index'])->name('reports.index');
 
-    Route::get('/in', [IncomingDocumentController::class, 'index'])->name('in.index');
-    Route::post('/create/in', [IncomingDocumentController::class, 'store'])->name('in.store');
+    $resources = [
+        'in' => ['van-ban-den', IncomingDocumentController::class],
+        'out' => ['van-ban-di', OutgoingDocumentController::class],
+        'internal' => ['van-ban-noi-bo', InternalDocumentController::class],
+        'folder' => ['ho-so-luu-tru', ArchiveController::class],
+        'loan' => ['muon-tra-ho-so', LoanController::class],
+        'form' => ['bieu-mau', TemplateController::class],
+    ];
 
-    Route::get('/out', [OutgoingDocumentController::class, 'index'])->name('out.index');
-    Route::post('/create/out', [OutgoingDocumentController::class, 'store'])->name('out.store');
+    foreach ($resources as $kind => [$uri, $controller]) {
+        Route::resource($uri, $controller)
+            ->only(['index', 'show', 'store'])
+            ->parameters([$uri => 'record'])
+            ->where(['record' => '[0-9]+'])
+            ->names($kind);
+    }
 
-    Route::get('/internal', [InternalDocumentController::class, 'index'])->name('internal.index');
-    Route::post('/create/internal', [InternalDocumentController::class, 'store'])->name('internal.store');
-
-    Route::get('/folder', [ArchiveController::class, 'index'])->name('folder.index');
-    Route::post('/create/folder', [ArchiveController::class, 'store'])->name('folder.store');
-
-    Route::get('/loan', [LoanController::class, 'index'])->name('loan.index');
-    Route::post('/create/loan', [LoanController::class, 'store'])->name('loan.store');
-
-    Route::get('/form', [TemplateController::class, 'index'])->name('form.index');
-    Route::post('/create/form', [TemplateController::class, 'store'])->name('form.store');
+    Route::get('/{kind}', LegacyRecordController::class)->whereIn('kind', array_keys($resources));
 
     Route::get('/file/{record}/{index}', [AttachmentController::class, 'show'])
         ->whereNumber(['record', 'index'])->name('attachments.show');

@@ -12,8 +12,10 @@ final class WorkflowController extends Controller
     public function update(Request $request, int $id, string $action): RedirectResponse
     {
         $record = DB::transaction(fn () => Workflow::change($request, $id, $action));
-        $query = $record->visible($request->user()) ? "?id=$id" : '';
+        $redirect = $record->visible($request->user())
+            ? to_route($record->kind.'.show', $record)
+            : to_route($record->kind.'.index');
 
-        return redirect("/$record->kind".$query)->with('ok', 'Đã cập nhật quy trình.');
+        return $redirect->with('ok', 'Đã cập nhật quy trình.');
     }
 }

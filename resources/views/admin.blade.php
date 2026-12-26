@@ -5,7 +5,7 @@
 <section class="panel"><h5>{{$page==='settings'?'Tài khoản của tôi':'Tài khoản và phòng ban'}}</h5>
 @foreach($page==='settings'?[$u]:$users->values()->push(new App\Models\User) as $person)
 <details @if($page==='settings'||!$person->exists) open @endif><summary><strong>{{$person->name??'＋ Thêm tài khoản'}}</strong> · {{$person->role}} · {{$person->department}}</summary>
-<form method="post" action="/account" class="mt-3">@csrf<input type="hidden" name="id" value="{{$person->id}}"><div class="fields">
+<form method="post" action="{{ route('users.save') }}" class="mt-3">@csrf<input type="hidden" name="id" value="{{$person->id}}"><div class="fields">
 <label>Họ và tên<input required name="name" value="{{$person->name}}"></label><label>Email đăng nhập<input required name="email" type="email" value="{{$person->email}}"></label>
 @if($u->role==='Quản trị')<label>Phòng ban<input name="department" required value="{{$person->department}}"></label><label>Vai trò<select name="role">@foreach(App\Models\Record::ROLES as $role)<option @selected($person->role===$role)>{{$role}}</option>@endforeach</select></label>@endif
 <label>Mật khẩu mới {{$person->exists?'(để trống nếu giữ nguyên)':''}}<input name="password" type="password" minlength="8" autocomplete="new-password" @required(!$person->exists)></label>

@@ -20,7 +20,7 @@ class Notices
                 $body = implode("\n", [
                     $subject.' · '.($record->secret ? 'Văn bản mật' : $record->title),
                     $record->status.' · '.$record->due?->format('d/m/Y'),
-                    url("/$record->kind?id=$record->id"),
+                    route($record->kind.'.show', $record),
                 ]);
                 try {
                     Mail::raw($body, fn ($m) => $m->to($user->email)->subject($subject));

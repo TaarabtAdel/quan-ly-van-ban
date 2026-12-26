@@ -15,24 +15,28 @@ final class Inbox
 
     public function __construct(private readonly RecordSpreadsheet $spreadsheet) {}
 
-    public function render(RecordFilterRequest $request, string $page): View|Response
+    public function render(RecordFilterRequest $request, string $page, ?Record $selected = null): View|Response
     {
         $user = $request->user();
         $workspace = new OfficeWorkspace($user);
         $listing = $workspace->listing($request, $page);
+        $selectedId = $selected?->id ?? $request->integer('id');
+        if ($selectedId) {
+            abort_unless($listing['base']->has($selectedId), 404);
+        }
         if ($request->has('excel')) {
             return $this->spreadsheet->download($page, $workspace, $listing['list']);
         }
 
         $rows = $listing['list']->forPage($request->integer('p', 1), self::PAGE_SIZE);
-        $table = $request->has('table') || ($page === 'loan' && ! $request->id && ! $request->view);
-        $record = $request->id
-            ? ($listing['base'][$request->id] ?? abort(404))
+        $table = $request->has('table') || ($page === 'loan' && ! $selectedId && ! $request->view);
+        $record = $selectedId
+            ? $listing['base'][$selectedId]
             : ($table ? null : $rows->first());
 
         $actions = $steps = [];
         if ($record && ! $request->has('new')) {
-            if (! $table && $request->id) {
+            if (! $table && $selectedId) {
                 $this->markRead($record, $user);
             }
             $actions = Workflow::actions($record, $user);
@@ -40,6 +44,8 @@ final class Inbox
         }
 
         return view('office', $workspace->layout($page, 'inbox') + $listing + [
+            'selectedId' => $selectedId,
+            'filters' => $request->except(['id', 'record', 'new', 'parent', 'table', 'excel']),
             'size' => self::PAGE_SIZE,
             'rows' => $rows,
             'table' => $table,
