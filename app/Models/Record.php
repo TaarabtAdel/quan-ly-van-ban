@@ -14,6 +14,7 @@ class Record extends Model {
  public static function canCreate($kind,$u){return in_array($kind,['out','internal','loan']) || self::clerk($u);}
  public function visible($u){
  if(in_array($u->id,[$this->author,$this->owner,$this->reviewer],true)||in_array($u->id,$this->people,true))return true;
+ if($this->status==='Chờ cấp số' && self::clerk($u))return true;
  if($this->secret || $this->kind==='internal')return false;
  if($this->kind==='loan')return self::clerk($u);
  if(in_array($this->status,['Dự thảo','Chờ duyệt']))return $u->role==='Quản trị';

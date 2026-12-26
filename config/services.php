@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'drive'=>['client_id'=>env('DRIVE_CLIENT_ID'),'client_secret'=>env('DRIVE_CLIENT_SECRET'),'refresh_token'=>env('DRIVE_REFRESH_TOKEN'),'folder'=>env('DRIVE_FOLDER')],
 
     /*
     |--------------------------------------------------------------------------

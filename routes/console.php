@@ -1,19 +1,7 @@
 <?php
-
-use Illuminate\Foundation\Inspiring;
+use App\Models\Record;
+use App\Models\Notices;
 use Illuminate\Support\Facades\Artisan;
-
-/*
-|--------------------------------------------------------------------------
-| Console Routes
-|--------------------------------------------------------------------------
-|
-| This file is where you may define all of your Closure based console
-| commands. Each Closure is bound to a command instance allowing a
-| simple approach to interacting with each command's IO methods.
-|
-*/
-
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+Artisan::command('office:remind',function(){
+ Record::whereNull('finished')->whereDate('due','<=',today()->addDays(3))->whereNotIn('kind',['folder','form'])->each(fn($r)=>Notices::dispatch($r,true));
+});
