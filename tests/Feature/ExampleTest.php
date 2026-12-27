@@ -165,11 +165,17 @@ class ExampleTest extends TestCase
         $this->step($d, 'assign', [
             'owner' => $this->member->id,
             'due' => today()->toDateString(),
-            'files' => [UploadedFile::fake()->create('huong-dan.pdf', 8, 'application/pdf')],
+            'files' => [
+                UploadedFile::fake()->create('huong-dan.pdf', 8, 'application/pdf'),
+                UploadedFile::fake()->create('ghi-chu.docx', 35, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
+            ],
         ]);
         $this->get(route('in.show', $d))->assertDontSee('data-open="submit"', false);
         $this->actingAs($this->member)->get(route('in.show', $d))
             ->assertSeeText('huong-dan.pdf')
+            ->assertSeeText('ghi-chu.docx')
+            ->assertSee('bi-file-earmark-word-fill')
+            ->assertSee(route('attachments.show', [$d, 2, 'download' => 1]))
             ->assertSeeText('Đổi người xử lý')
             ->assertSee('data-open="submit"', false)
             ->assertSee('aria-current="step"', false);

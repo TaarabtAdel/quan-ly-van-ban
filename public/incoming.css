@@ -132,6 +132,7 @@
 .in-info dt,.in-info dd { padding: 6px 0; }
 .in-info dt { padding-right: 6px; }
 .page-in .file { background: #fff; border: 1px solid var(--line); padding: 6px 9px; font-size: 12px; margin-bottom: 4px; }
+.page-in .file:hover, .page-in .file:focus-within { border-color: #8fa2df; }
 .page-in .file.selected { background: #edf1fd; border-color: #8fa2df; outline: none; }
 .file-size { white-space: nowrap; }
 .page-in #viewer { position: relative; padding-top: 4px; }
