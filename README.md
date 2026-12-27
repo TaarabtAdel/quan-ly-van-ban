@@ -1,3 +1,32 @@
+# Quản lý văn bản · Cài trên laptop
+
+Cài Git và Docker Desktop, bật Docker Desktop rồi chạy trong PowerShell trên máy mới.
+
+```powershell
+git clone https://github.com/TaarabtAdel/quan-ly-van-ban.git
+cd quan-ly-van-ban
+Copy-Item .env.example .env
+notepad .env
+```
+
+Đổi `DB_PASSWORD` và `OFFICE_PASSWORD` thành hai chuỗi riêng, mỗi chuỗi ít nhất 12 ký tự chữ và số. Lưu và đóng tệp trước khi tạo MySQL. Giữ nguyên `DB_HOST=db`.
+
+```powershell
+docker compose build app
+docker compose run --rm app composer install
+docker compose run --rm app php artisan key:generate
+docker compose run --rm app php artisan office:install-laptop
+docker compose up -d --build
+```
+
+Mở [ứng dụng](http://127.0.0.1:8000) và đăng nhập bằng `admin` với mật khẩu `OFFICE_PASSWORD`. Các tài khoản mẫu `lanhdao`, `truongphong`, `vanthu`, `nhanvien` dùng chung mật khẩu ban đầu. Chỉ sử dụng cục bộ.
+
+Lệnh `office:install-laptop` yêu cầu MySQL trống, tự nhập [bản SQL](database/laptop.sql) gồm 61 bản ghi mẫu, 182 bước xử lý và 5 người dùng, đặt lại mật khẩu và sao chép PDF. Không chạy migrate hoặc seed trước lệnh này. Dữ liệu demo tạm trên cổng 8001 nằm ngoài bản sao.
+
+Những lần sau chỉ chạy `docker compose up -d`. Giữ lại `.env`, thư mục `storage/app` và volume MySQL. Xem thêm [hướng dẫn Docker](DOCKER.md).
+
+---
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
