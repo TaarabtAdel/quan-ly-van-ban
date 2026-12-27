@@ -120,7 +120,14 @@ class CommuneDemoSeeder extends Seeder
                 if ($i % 3 === 0) {
                     $s = intdiv($i, 3) % 5;
                     $out = $create('out', null, 'Phản hồi về '.$title, 'Dự thảo', $staff, [
-                        'parent_id' => $d->id, 'created_at' => $created, 'details' => ['type' => 'CV', 'unit' => 'XA', 'department' => 'VP', 'body' => 'Kính gửi Ban Chỉ đạo xã. Đơn vị xin báo cáo tình hình triển khai và các đề xuất phối hợp.']]);
+                        'parent_id' => $d->id, 'created_at' => $created, 'due' => $created->copy()->addDays(5),
+                        'details' => [
+                            'type' => 'CV', 'unit' => 'XA', 'department' => 'VP',
+                            'recipient' => $d->details['sender'], 'field' => 'Chuyển đổi số',
+                            'priority' => $s === 1 ? 'Hỏa tốc' : 'Thường', 'pages' => 2,
+                            'body' => 'Kính gửi Ban Chỉ đạo xã. Đơn vị xin báo cáo tình hình triển khai và các đề xuất phối hợp.',
+                        ],
+                    ]);
                     $step($out, $staff, 'Soạn dự thảo');
                     foreach (array_slice(Record::FLOW['out'], 1, $s, true) as $index => $status) {
                         $out->status = $status;

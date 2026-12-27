@@ -265,8 +265,22 @@ class ExampleTest extends TestCase
     public function test_issue_and_read()
     {
         $this->actingAs($this->member);
-        $d = $this->createDoc('out', ['type' => 'CV', 'unit' => 'MA', 'department' => 'VP']);
+        $d = $this->createDoc('out', [
+            'type' => 'CV', 'unit' => 'MA', 'department' => 'VP',
+            'recipient' => 'Ủy ban nhân dân phường', 'field' => 'Hành chính',
+            'priority' => 'Hỏa tốc', 'pages' => 5, 'due' => today()->addDays(5)->toDateString(),
+        ]);
         $this->step($d, 'send', ['reviewer' => $this->chief->id]);
+        $this->actingAs($this->chief)->get(route('out.show', $d))->assertOk()
+            ->assertSeeText('Ủy ban nhân dân phường')
+            ->assertSeeText('Hỏa tốc')
+            ->assertSeeText('→ '.$this->chief->name)
+            ->assertSee('data-open="approve"', false)
+            ->assertSee('data-open="reject"', false)
+            ->assertDontSee('data-open="assign"', false);
+        $this->get(route('out.index', ['table' => 1, 'q' => 'nhân dân phường']))
+            ->assertOk()->assertSeeText('Nơi nhận')->assertSeeText('Ủy ban nhân dân phường');
+        $this->actingAs($this->member);
         $this->step($d, 'recall');
         $this->step($d, 'send', ['reviewer' => $this->chief->id]);
         $this->actingAs($this->chief);

@@ -59,7 +59,7 @@ final class OfficeWorkspace
             $person = $this->users[$record->owner ?: $record->author];
             $text = implode(' ', [
                 $record->title, $record->code, $record->symbol,
-                $record->details['sender'] ?? '', $person->name,
+                $record->details['sender'] ?? '', $record->details['recipient'] ?? '', $person->name,
             ]);
 
             return (! $from || $day >= $from)

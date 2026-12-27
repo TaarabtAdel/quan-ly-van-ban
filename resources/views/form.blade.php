@@ -5,7 +5,8 @@
 @if(in_array($op,['new','edit']))
 <label class="full">{{$kind==='loan'?'Lý do mượn':'Tiêu đề / Trích yếu'}} *<input name="title" required maxlength="255" value="{{old('title',$op==='edit'?$d->title:($kind==='out'&&isset($all[$r->parent])?'Trả lời: '.$all[$r->parent]->title:''))}}"></label>
 @if($op==='new')
-@if($kind==='out')<label>Loại văn bản<select name="type">@foreach(['CV'=>'Công văn','TB'=>'Thông báo','QD'=>'Quyết định','GM'=>'Giấy mời','BC'=>'Báo cáo','KH'=>'Kế hoạch'] as $code=>$name)<option value="{{$code}}" @selected(old('type')===$code)>{{$name}}</option>@endforeach</select></label>@endif
+@if($kind==='out')<label>Loại văn bản<select name="type">@foreach(App\Models\Record::OUTGOING_TYPES as $code=>$name)<option value="{{$code}}" @selected(old('type')===$code)>{{$name}}</option>@endforeach</select></label>@endif
+@if($kind==='out')@include('outgoing.fields')@endif
 @if($kind==='out')<label>Mã đơn vị<input name="unit" required value="{{old('unit','MA')}}"></label><label>Mã phòng ban<input name="department" required value="{{old('department','VP')}}"></label><label class="full">Trả lời văn bản đến<select name="parent_id"><option value="">Không liên kết</option>@foreach($all->where('kind','in') as $p)<option value="{{$p->id}}" @selected($p->id==old('parent_id',$r->parent))>{{$p->label()}} · {{$p->title}}</option>@endforeach</select></label>@endif
 @if($kind==='folder')<label class="full">Kệ, tủ và số hộp<input name="location" required placeholder="Kệ A · Tủ 01 · Hộp 03"></label><label>Ngày bắt đầu lưu<input type="date" name="dated" required value="{{old('dated',today()->toDateString())}}"></label><label>Thời hạn lưu (năm)<input required type="number" min="1" max="500" name="years" value="5"></label>@endif
 @if($kind==='loan')<label>Hồ sơ<select name="parent_id" required>@foreach($folders as $p)<option value="{{$p->id}}" @selected($p->id==old('parent_id',$r->parent))>{{$p->code}} · {{$p->title}}</option>@endforeach</select></label>@endif

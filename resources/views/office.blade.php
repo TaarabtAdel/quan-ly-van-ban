@@ -9,9 +9,11 @@
 @endforeach
 <script defer src="{{ asset('forms.js') }}?v={{ filemtime(public_path('forms.js')) }}"></script>
 @endif
-@if($page === 'in')
+@if(in_array($page, ['in', 'out']))
 <link rel="stylesheet" href="{{ asset('incoming.css') }}?v={{ filemtime(public_path('incoming.css')) }}">
 <script defer src="{{ asset('incoming.js') }}?v={{ filemtime(public_path('incoming.js')) }}"></script>
+@endif
+@if($page === 'in')
 <link rel="stylesheet" href="/incoming-register.css">
 <script defer src="/incoming-register.js"></script>
 @endif
@@ -38,8 +40,8 @@ $create=['in'=>'Vào sổ văn bản đến','out'=>'Soạn văn bản đi','int
 <small class="mt-auto text-center">Version 1.0</small></aside>
 <div id="shade" onclick="document.body.classList.remove('toggle')"></div>
 <header><button onclick="document.body.classList.toggle('toggle')" aria-label="Menu"><i class="bi bi-list"></i></button><strong>{{$menu[$page]}}</strong>
-@if($page === 'in')
-<span class="incoming-count">{{ $list->count() }} văn bản · <a href="{{ route('in.index', ['urgency'=>'danger'] + \Illuminate\Support\Arr::except($filters, ['p'])) }}"><b>{{ $overdue }}</b> quá hạn</a></span>
+@if(in_array($page, ['in', 'out']))
+<span class="incoming-count">{{ $list->count() }} văn bản · <a href="{{ route($page.'.index', ['urgency'=>'danger'] + \Illuminate\Support\Arr::except($filters, ['p'])) }}"><b>{{ $overdue }}</b> quá hạn</a></span>
 @endif
 <form action="{{ route('search.index') }}" class="ml-auto quick"><i class="bi bi-search"></i><input name="q" placeholder="Tìm kiếm…" value="{{$r->q}}" id="find"><small>Ctrl K</small></form>
 <a class="mobile ml-auto" href="{{ route('search.index') }}"><i class="bi bi-search"></i></a>

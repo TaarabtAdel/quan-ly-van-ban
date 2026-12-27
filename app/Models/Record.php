@@ -13,6 +13,11 @@ class Record extends Model
 
     public const TYPES = ['in' => 'Văn bản đến', 'out' => 'Văn bản đi', 'internal' => 'Văn bản nội bộ', 'folder' => 'Hồ sơ lưu trữ', 'loan' => 'Mượn trả hồ sơ', 'form' => 'Biểu mẫu'];
 
+    public const OUTGOING_TYPES = [
+        'CV' => 'Công văn', 'TB' => 'Thông báo', 'QD' => 'Quyết định',
+        'GM' => 'Giấy mời', 'BC' => 'Báo cáo', 'KH' => 'Kế hoạch',
+    ];
+
     public const ROLES = ['Quản trị', 'Lãnh đạo', 'Trưởng phòng', 'Văn thư', 'Nhân viên'];
 
     public const FLOW = ['in' => ['Chờ bút phê', 'Đang xử lý', 'Chờ duyệt kết quả', 'Hoàn thành', 'Đã lưu hồ sơ'], 'out' => ['Dự thảo', 'Chờ duyệt', 'Chờ cấp số', 'Đã phát hành', 'Đã lưu hồ sơ']];

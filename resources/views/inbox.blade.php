@@ -1,8 +1,8 @@
 @if($page==='loan')
 <div class="grid mb-3">@foreach(['Đang mượn','Quá hạn trả','Chờ mượn','Đã trả'] as $s)<a class="panel metric" style="--ink:{{$colors[$loop->index]}}" href="{{ route('loan.index', $loop->index===1 ? ['urgency'=>'danger','status'=>'Đang mượn'] : ['status'=>$s]) }}">{{$s}}<b>{{$loop->index===1?$base->where('status','Đang mượn')->filter(fn($x)=>$x->urgency()==='danger')->count():$base->where('status',$s)->count()}}</b></a>@endforeach</div>
 @endif
-@if($page === 'in')
-    @include('incoming.filters')
+@if(in_array($page, ['in', 'out']))
+    @include('correspondence.filters')
 @else
 <form class="toolbar filters" action="{{ route($page.'.index') }}">
 @if($table)<input type="hidden" name="table" value="1">@endif
@@ -32,8 +32,8 @@
 <div class="listing">
 <div class="scroll">
 @if($table)
-@if($page === 'in')
-    @include('incoming.table')
+@if(in_array($page, ['in', 'out']))
+    @include('correspondence.table')
 @else
 <table class="table table-hover text-nowrap"><thead><tr><th>Số sổ</th><th>Số ký hiệu</th><th>Trích yếu</th><th>Đơn vị / Người tạo</th><th>Trạng thái</th><th>Ngày tạo</th><th>Hạn</th><th>Phụ trách</th></tr></thead><tbody>
 @foreach($rows as $x)<tr onclick="location.href=this.querySelector('a').href"><td>{{$x->code}}</td><td><a href="{{ route($page.'.show', ['record'=>$x] + $filters) }}"><strong>{{$x->label()}}</strong></a></td><td class="text-truncate" style="max-width:380px">@if($x->kind==='loan'){{$all[$x->parent_id]->title??''}} · @endif{{$x->title}}</td><td>{{$x->details['sender']??$users[$x->author]->name}}</td><td><span class="tag">{{$x->status}}</span></td><td>{{$x->created_at->format('d/m/Y')}}</td><td>@include('due')</td><td>{{$users[$x->owner?:$x->author]->name}}</td></tr>@endforeach
@@ -41,8 +41,8 @@
 @endif
 @else
 @foreach($rows as $x)
-@if($page === 'in')
-    @include('incoming.item')
+@if(in_array($page, ['in', 'out']))
+    @include('correspondence.item')
 @else
 <a class="item {{$d?->id===$x->id?'chosen':''}}" href="{{ route($page.'.show', ['record'=>$x] + $filters) }}"><small class="float-right">{{$x->created_at->format('d/m')}}</small><strong>{{$x->secret?'🔒 ':''}}{{$x->label()}}</strong><div>{{$x->title}}</div><span class="tag">{{$x->status}}</span> @include('due')</a>
 @endif
@@ -50,16 +50,16 @@
 @endif
 @if(!$rows->count())<div class="text-muted p-4">Không có dữ liệu phù hợp.</div>@endif
 </div>
-@if($table && $page === 'in')
-    @include('incoming.pagination')
+@if(($table && $page === 'in') || $page === 'out')
+    @include('correspondence.pagination')
 @else
 <div class="pager">{{$list->count()}} kết quả <span class="ml-auto"></span>@for($i=max(1,$r->integer('p',1)-2);$i<=min(ceil($list->count()/$size),$r->integer('p',1)+2);$i++)<a class="btn {{$i===$r->integer('p',1)?'btn-primary':''}}" href="{{ route($page.'.index', ['p'=>$i, 'table'=>$table ? 1 : null] + $filters) }}">{{$i}}</a>@endfor</div>
 @endif
 </div>
 @if(!$table&&$d&&!$r->has('new'))
 <article><a class="mobile text-primary" href="{{ route($page.'.index', $filters) }}">← Danh sách</a>
-@if($page === 'in')
-    @include('incoming.heading')
+@if(in_array($page, ['in', 'out']))
+    @include('correspondence.heading')
 @else
 <div class="stamp">VĂN THƯ<br><b>{{$d->created_at->format('d/m/Y')}}</b><br>MINH AN</div>
 <small>{{$types[$d->kind]}}　<span class="tag">{{$d->status}}</span> @if($d->secret)<b class="text-danger">MẬT</b>@endif</small>
@@ -81,6 +81,8 @@
     @include('workflow-timeline')
 @elseif($page === 'in')
     @include('incoming.metadata')
+@elseif($page === 'out')
+    @include('outgoing.metadata')
 @else
 <h5>Thông tin</h5>
 <dl>

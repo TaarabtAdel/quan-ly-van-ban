@@ -1,8 +1,9 @@
-<table class="table table-hover incoming-table" aria-label="Văn bản đến">
+<table class="table table-hover incoming-table" aria-label="{{ $menu[$page] }}">
     <thead>
         <tr>
             <th><input type="checkbox" aria-label="Chọn tất cả trên trang" @disabled($rows->isEmpty())></th>
-            @foreach(['Số đến','Số ký hiệu','Trích yếu','Cơ quan gửi','Trạng thái','Hạn xử lý','Chủ trì','Ngày đến'] as $column)
+            @if($page === 'in')<th scope="col">Số đến</th>@endif
+            @foreach(['Số ký hiệu','Trích yếu',$page === 'in' ? 'Cơ quan gửi' : 'Nơi nhận','Trạng thái','Hạn xử lý',$page === 'in' ? 'Chủ trì' : 'Người soạn',$page === 'in' ? 'Ngày đến' : 'Ngày soạn'] as $column)
                 <th scope="col">{{ $column }}</th>
             @endforeach
         </tr>
@@ -15,11 +16,11 @@
             @endphp
             <tr>
                 <td><input type="checkbox" value="{{ $x->id }}" aria-label="Chọn {{ $x->label() }}"></td>
-                <td class="text-right" title="{{ $x->code }}">{{ $x->incomingNumber() }}</td>
-                <td><a href="{{ route('in.show', ['record'=>$x, 'p'=>$mailPage > 1 ? $mailPage : null]+$filters) }}"><strong>{{ $x->label() }}</strong></a></td>
+                @if($page === 'in')<td class="text-right" title="{{ $x->code }}">{{ $x->incomingNumber() }}</td>@endif
+                <td><a href="{{ route($page.'.show', ['record'=>$x, 'p'=>$mailPage > 1 ? $mailPage : null]+$filters) }}"><strong>{{ $x->label() }}</strong></a></td>
                 <td class="in-summary" title="{{ $x->title }}"><span>{{ $x->title }}</span></td>
-                <td class="text-truncate" title="{{ $x->details['sender'] ?? '' }}">{{ $x->details['sender'] ?? '—' }}</td>
-                <td>@include('incoming.tags', ['document'=>$x])</td>
+                <td class="text-truncate" title="{{ $x->details[$page === 'in' ? 'sender' : 'recipient'] ?? '' }}">{{ $x->details[$page === 'in' ? 'sender' : 'recipient'] ?? '—' }}</td>
+                <td>@include('correspondence.tags', ['document'=>$x])</td>
                 <td>
                     @if($x->due)
                         {{ $x->due->format('d/m/Y') }}
@@ -36,7 +37,7 @@
                         —
                     @endif
                 </td>
-                <td>{{ $users[$x->owner]->name ?? '—' }}</td>
+                <td>{{ $users[$page === 'in' ? $x->owner : $x->author]->name ?? '—' }}</td>
                 <td>{{ $x->registerDate()->format('d/m/Y') }}</td>
             </tr>
         @endforeach

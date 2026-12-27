@@ -13,7 +13,7 @@ final class Inbox
 {
     private const PAGE_SIZE = 14;
 
-    private const INCOMING_TABLE_SIZE = 21;
+    private const DOCUMENT_TABLE_SIZE = 21;
 
     public function __construct(private readonly RecordSpreadsheet $spreadsheet) {}
 
@@ -35,7 +35,7 @@ final class Inbox
             }
         }
         if ($request->has('excel')) {
-            if ($page === 'in' && $request->filled('selected')) {
+            if (in_array($page, ['in', 'out'], true) && $request->filled('selected')) {
                 $listing['list'] = $listing['list']->only($request->input('selected'));
             }
 
@@ -43,7 +43,7 @@ final class Inbox
         }
 
         $table = $request->has('table') || ($page === 'loan' && ! $selectedId && ! $request->view);
-        $size = $page === 'in' && $table ? self::INCOMING_TABLE_SIZE : self::PAGE_SIZE;
+        $size = in_array($page, ['in', 'out'], true) && $table ? self::DOCUMENT_TABLE_SIZE : self::PAGE_SIZE;
         $rows = $listing['list']->forPage($request->integer('p', 1), $size);
         $record = $selectedId
             ? $listing['base'][$selectedId]
@@ -61,7 +61,7 @@ final class Inbox
         return view('office', $workspace->layout($page, 'inbox') + $listing + [
             'selectedId' => $selectedId,
             'bookmarks' => $bookmarks,
-            'overdue' => $page === 'in'
+            'overdue' => in_array($page, ['in', 'out'], true)
                 ? $listing['list']->filter(fn (Record $item) => $item->urgency() === 'danger')->count()
                 : 0,
             'filters' => $request->except(['id', 'record', 'new', 'parent', 'table', 'excel', 'selected']),
