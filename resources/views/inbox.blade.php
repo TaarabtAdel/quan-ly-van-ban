@@ -116,10 +116,21 @@
     @if(empty($d->details['links']) && empty($d->details['link']))<small>Chưa có tệp đính kèm.</small>@endif
 @endforelse
 @if(count($d->files))
-<div id="viewer" hidden><div class="d-flex align-items-center mb-2"><button id="prev" aria-label="Trang trước">◀</button><small class="mx-2" id="pages"></small><button id="next" aria-label="Trang sau">▶</button><button class="ml-auto btn" data-open="zoom"><i class="bi bi-arrows-fullscreen"></i> Phóng to</button></div>
+<div id="viewer" hidden><div class="d-flex align-items-center mb-2"><button id="prev" aria-label="Trang trước">◀</button><small class="mx-2" id="pages"></small><button id="next" aria-label="Trang sau">▶</button><button class="ml-auto btn" id="zoom-button"><i class="bi bi-arrows-fullscreen"></i> Phóng to</button></div>
 <div id="sheet"></div></div>
-<dialog id="zoom" style="width:min(960px,96vw)"><section><button class="float-right btn" onclick="this.closest('dialog').close()">Đóng</button><a id="save" class="btn btn-primary">Tải về</a><div id="paper" class="mt-2"></div></section></dialog>
-<script type="module" src="/preview.js"></script>
+<dialog id="zoom" aria-labelledby="zoom-name">
+    <div class="zoom-bar">
+        <i id="zoom-icon" aria-hidden="true"></i>
+        <strong id="zoom-name" class="text-truncate mr-auto"></strong>
+        <button type="button" class="close" aria-label="Đóng" onclick="this.closest('dialog').close()">×</button>
+    </div>
+    <section tabindex="0"><div id="paper"></div></section>
+    <div class="zoom-bar justify-content-end">
+        <button type="button" class="btn" onclick="this.closest('dialog').close()">Đóng</button>
+        <a id="save" class="btn btn-primary" download><i class="bi bi-download"></i> Tải về</a>
+    </div>
+</dialog>
+<script type="module" src="/preview.js?v={{ filemtime(public_path('preview.js')) }}"></script>
 @endif
 </div></div></article>
 @endif</div>

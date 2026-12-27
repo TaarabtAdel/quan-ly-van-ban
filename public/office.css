@@ -108,3 +108,21 @@ nav,.mobile,.toggle aside{display:none}.toggle{margin-left:0}
     .workflow-entry .workflow-icon { grid-row:span 2; }
     .workflow-entry time { grid-column:2; }
 }
+
+#zoom { width: min(960px, 96vw); max-height: 92vh; overflow: hidden; }
+#zoom[open] { display: flex; flex-direction: column; }
+#zoom .zoom-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: white;
+}
+#zoom section {
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: min(16px, 2vw);
+    border-block: 1px solid var(--line);
+}
+#zoom #paper { box-shadow: 0 2px 6px #14203d12; }

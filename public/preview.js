@@ -22,7 +22,10 @@ async function openFile(a){
   links.forEach(l=>l.parentElement.classList.toggle('selected',l===a));
   byId('viewer').hidden=false;
   byId('sheet').textContent='Đang tải…';
-  byId('save').href=a.href+'?download=1';
+  byId('save').href=a.parentElement.querySelector('a[download]').href;
+  byId('zoom-name').textContent=a.textContent;
+  byId('zoom-name').title=a.textContent;
+  byId('zoom-icon').className=a.parentElement.querySelector('i').className;
   pdf?.destroy();
   pdf=null;
   try{
@@ -44,15 +47,26 @@ async function openFile(a){
 }
 byId('prev').onclick=()=>show(page-1);
 byId('next').onclick=()=>show(page+1);
-byId('sheet').onclick=()=>byId('zoom').showModal();
-byId('zoom').addEventListener('beforetoggle',e=>{
- if(e.newState==='open'){
-  const item=byId('sheet').firstElementChild;
-  if(!item)return;
+const zoom=byId('zoom');
+function renderZoom(){
+  if(!zoom.open)return;
+  const sheet=byId('sheet');
+  const item=sheet.firstElementChild;
+  if(!item){
+    byId('paper').textContent=sheet.textContent;
+    return;
+  }
   const copy=item.cloneNode();
   if(copy.tagName==='CANVAS')copy.getContext('2d').drawImage(item,0,0);
   byId('paper').replaceChildren(copy);
- }
-});
+}
+new MutationObserver(renderZoom).observe(byId('sheet'),{childList:true});
+zoom.addEventListener('close',()=>zoom.querySelector('section').scrollTop=0);
+function openZoom(){
+  zoom.showModal();
+  renderZoom();
+}
+byId('sheet').onclick=openZoom;
+byId('zoom-button').onclick=openZoom;
 links.forEach(a=>a.onclick=e=>{e.preventDefault();openFile(a)});
 if(links.length)openFile(links[0]);
