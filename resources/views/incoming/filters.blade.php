@@ -63,7 +63,7 @@
                 <label class="full"><input type="checkbox" name="saved" value="1" @checked($r->boolean('saved'))> Chỉ hiện văn bản đã lưu tham khảo</label>
             </div>
             <div class="text-right mt-3">
-                <a class="btn float-left" href="{{ route('in.index') }}">Đặt lại</a>
+                <a class="btn float-left" href="{{ route('in.index', ['table' => $table ? 1 : null]) }}">Đặt lại</a>
                 <button type="button" class="btn" onclick="this.closest('dialog').close()">Đóng</button>
                 <button class="btn btn-primary">Áp dụng</button>
             </div>
@@ -73,10 +73,10 @@
         <a class="btn" title="Xóa bộ lọc" href="{{ route('in.index', ['table'=>$table?1:null]) }}"><i class="bi bi-x-lg"></i></a>
     @endif
     <div class="in-switch">
-        <a title="Hộp thư" class="{{ !$table?'current':'' }}" href="{{ route('in.index', $filters) }}"><i class="bi bi-layout-split"></i></a>
-        <a title="Dạng bảng" class="{{ $table?'current':'' }}" href="{{ route('in.index',['table'=>1]+$filters) }}"><i class="bi bi-table"></i></a>
+        <a title="Hộp thư" class="{{ !$table?'current':'' }}" href="{{ route('in.index', Arr::except($filters, 'p')) }}"><i class="bi bi-layout-split"></i></a>
+        <a title="Dạng bảng" class="{{ $table?'current':'' }}" href="{{ route('in.index',['table'=>1]+Arr::except($filters, 'p')) }}"><i class="bi bi-table"></i></a>
     </div>
-    <a class="btn" href="{{ route('in.index', ['excel'=>1]+$filters) }}"><i class="bi bi-file-earmark-excel-fill"></i> Xuất Excel</a>
+    <a id="incoming-export" class="btn" href="{{ route('in.index', ['excel'=>1]+$filters) }}"><i class="bi bi-file-earmark-excel-fill"></i> Xuất Excel</a>
     @if(App\Models\Record::canCreate('in',$u))
         <button class="btn btn-primary" type="button" data-open="new"><i class="bi bi-plus-lg"></i> Vào sổ văn bản</button>
     @endif

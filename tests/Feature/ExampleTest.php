@@ -145,6 +145,34 @@ class ExampleTest extends TestCase
         $this->actingAs($this->member)->get(route('in.show', $first))->assertNotFound();
     }
 
+    public function test_incoming_table_paginates_filtered_records_and_opens_the_right_mailbox_page(): void
+    {
+        $this->actingAs($this->admin);
+        $document = $this->createDoc('in', [
+            'symbol' => '01/TT',
+            'sender' => 'UBND',
+            'dated' => today()->toDateString(),
+            'reviewer' => $this->chief->id,
+        ]);
+        foreach (range(2, 22) as $number) {
+            $copy = $document->replicate();
+            $copy->code = $number.'/TT';
+            $copy->symbol = $copy->code;
+            $copy->save();
+        }
+
+        $filters = ['table' => 1, 'q' => 'UBND'];
+        $this->get(route('in.index', $filters))
+            ->assertOk()
+            ->assertSeeText('Hiển thị 1–21 / 22')
+            ->assertSee(route('in.index', ['p' => 2] + $filters))
+            ->assertViewHas('rows', fn ($rows) => $rows->count() === 21 && ! $rows->contains($document));
+        $this->get(route('in.index', ['p' => 2] + $filters))
+            ->assertOk()
+            ->assertSeeText('Hiển thị 22–22 / 22')
+            ->assertSee(route('in.show', ['record' => $document, 'p' => 2, 'q' => 'UBND']));
+    }
+
     public function test_incoming()
     {
         $this->get('/')->assertRedirect('/login');

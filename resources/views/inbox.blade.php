@@ -50,7 +50,11 @@
 @endif
 @if(!$rows->count())<div class="text-muted p-4">Không có dữ liệu phù hợp.</div>@endif
 </div>
+@if($table && $page === 'in')
+    @include('incoming.pagination')
+@else
 <div class="pager">{{$list->count()}} kết quả <span class="ml-auto"></span>@for($i=max(1,$r->integer('p',1)-2);$i<=min(ceil($list->count()/$size),$r->integer('p',1)+2);$i++)<a class="btn {{$i===$r->integer('p',1)?'btn-primary':''}}" href="{{ route($page.'.index', ['p'=>$i, 'table'=>$table ? 1 : null] + $filters) }}">{{$i}}</a>@endfor</div>
+@endif
 </div>
 @if(!$table&&$d&&!$r->has('new'))
 <article><a class="mobile text-primary" href="{{ route($page.'.index', $filters) }}">← Danh sách</a>

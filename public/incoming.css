@@ -201,3 +201,22 @@
     .page-in .wide .scroll { max-height: 65vh; }
     .page-in .in-actions .btn { font-size: 11px; padding: 6px; }
 }
+
+.page-in .wide .listing { border: 0; }
+.incoming-table { margin: 0; white-space: nowrap; }
+.incoming-table td, .incoming-table th { padding: 6px 8px; line-height: 1.35; }
+.incoming-table thead th { font-size: 11px; color: #667085; vertical-align: middle; z-index: 1; }
+.incoming-table thead tr { cursor: default; }
+.incoming-table .in-summary { min-width: 270px; width: 30%; white-space: normal; overflow-wrap: anywhere; }
+.in-summary span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.incoming-table input { vertical-align: middle; accent-color: var(--blue); cursor: pointer; width: 15px; height: 15px; }
+.incoming-table tbody tr:hover, .incoming-table tr:has(td input:checked) { background: #eff3ff; }
+.incoming-table .deadline { margin-left: 3px; }
+.incoming-table .on-time { background: #effaf5; border-color: #6db695; color: #167552; }
+.incoming-pager { color: #667085; font-size: 11px; flex-wrap: wrap; flex: none; }
+.incoming-pager .btn { font-size: 12px; min-width: 27px; }
+@media(max-width:680px){
+    .page-in .wide .scroll { flex: auto; }
+    .incoming-pager { padding: 6px; gap: 2px; }
+    .incoming-pager .btn { min-width: 24px; padding: 4px; }
+}

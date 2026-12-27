@@ -13,6 +13,8 @@ final class Inbox
 {
     private const PAGE_SIZE = 14;
 
+    private const INCOMING_TABLE_SIZE = 21;
+
     public function __construct(private readonly RecordSpreadsheet $spreadsheet) {}
 
     public function render(RecordFilterRequest $request, string $page, ?Record $selected = null): View|Response
@@ -33,11 +35,16 @@ final class Inbox
             }
         }
         if ($request->has('excel')) {
+            if ($page === 'in' && $request->filled('selected')) {
+                $listing['list'] = $listing['list']->only($request->input('selected'));
+            }
+
             return $this->spreadsheet->download($page, $workspace, $listing['list']);
         }
 
-        $rows = $listing['list']->forPage($request->integer('p', 1), self::PAGE_SIZE);
         $table = $request->has('table') || ($page === 'loan' && ! $selectedId && ! $request->view);
+        $size = $page === 'in' && $table ? self::INCOMING_TABLE_SIZE : self::PAGE_SIZE;
+        $rows = $listing['list']->forPage($request->integer('p', 1), $size);
         $record = $selectedId
             ? $listing['base'][$selectedId]
             : ($table ? null : $rows->first());
@@ -57,8 +64,9 @@ final class Inbox
             'overdue' => $page === 'in'
                 ? $listing['list']->filter(fn (Record $item) => $item->urgency() === 'danger')->count()
                 : 0,
-            'filters' => $request->except(['id', 'record', 'new', 'parent', 'table', 'excel']),
-            'size' => self::PAGE_SIZE,
+            'filters' => $request->except(['id', 'record', 'new', 'parent', 'table', 'excel', 'selected']),
+            'size' => $size,
+            'mailboxSize' => self::PAGE_SIZE,
             'rows' => $rows,
             'table' => $table,
             'd' => $record,

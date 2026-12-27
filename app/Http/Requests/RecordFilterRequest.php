@@ -17,6 +17,8 @@ class RecordFilterRequest extends FormRequest
             'dept' => 'nullable|string',
             'person' => 'nullable|integer',
             'urgency' => 'nullable|in:danger,warning,success',
+            'selected' => 'sometimes|array',
+            'selected.*' => 'integer|min:1',
             'p' => 'nullable|integer|min:1',
         ];
     }
