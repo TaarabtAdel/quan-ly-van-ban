@@ -68,8 +68,14 @@
 @if($d->kind==='folder')<a class="btn btn-primary" href="{{ route('loan.index', ['new'=>1,'parent'=>$d->id]) }}">Xin mượn</a>@endif
 </div>
 @endif
-<div class="split"><div>
-@if($page === 'in')
+@php $assignedIncoming = $page === 'in' && $d->owner; @endphp
+@if($assignedIncoming)
+    @include('incoming.metadata')
+@endif
+<div class="split {{ $assignedIncoming ? 'in-assigned' : '' }}"><div>
+@if($assignedIncoming)
+    @include('workflow-timeline')
+@elseif($page === 'in')
     @include('incoming.metadata')
 @else
 <h5>Thông tin</h5>
@@ -84,7 +90,9 @@
 @if($d->details['body']??null)<p style="white-space:pre-wrap">{{$d->details['body']}}</p>@endif
 @foreach($all->filter(fn($z)=>in_array($z->id,[$d->folder_id,$d->parent_id])||($z->parent_id===$d->id && $d->kind!=='folder')) as $rel)
 <a class="text-primary d-block mb-2" href="{{ route($rel->kind.'.show', $rel) }}"><i class="bi bi-link-45deg"></i> {{$rel->label()}} · {{$rel->title}}</a>@endforeach
-@include('workflow-timeline')
+@unless($assignedIncoming)
+    @include('workflow-timeline')
+@endunless
 </div>
 <div>
 @if($d->kind==='folder')
@@ -98,7 +106,8 @@
 @if($d->details['link']??null)<a class="btn text-primary mb-2" target="_blank" rel="noopener noreferrer" href="{{$d->details['link']}}">↗ Mở liên kết tài liệu</a>@endif
 @foreach($d->details['links'] ?? [] as $url)
     <a class="file text-primary" target="_blank" rel="noopener noreferrer" href="{{ $url }}">
-        <i class="bi bi-link-45deg"></i><span class="text-truncate">{{ $url }}</span>
+        <i class="bi bi-link-45deg"></i><span class="text-truncate flex-fill" title="{{ $url }}">{{ parse_url($url, PHP_URL_HOST) ?: $url }}</span>
+        <small class="text-nowrap">Mở link</small>
     </a>
 @endforeach
 @forelse($d->files as $i=>$file)

@@ -14,6 +14,10 @@
     @foreach($steps as $step)
         @php
             $snapshot = json_decode($step->snapshot, true);
+            $assignment = $d->kind === 'in' && !empty($snapshot['owner'])
+                && in_array($step->action, ['Bút phê, giao xử lý', 'Đổi người xử lý', 'Chuyển xử lý'], true);
+            $deadline = empty($snapshot['due']) ? null : \Illuminate\Support\Carbon::parse($snapshot['due'])
+                ->timezone(config('app.timezone'))->format('d/m/Y');
             $actorName = $users[$step->actor]->name;
             $letters = collect(preg_split('/\s+/u', trim($actorName)))->take(-2)
                 ->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))->implode('');
@@ -24,7 +28,10 @@
                 <span aria-hidden="true" class="workflow-icon tone-{{ $loop->index % 4 }}">{{ $letters }}</span>
                 <span class="workflow-text">
                     <strong>{{ $actorName }}</strong>
-                    <span class="workflow-action">{{ in_array($step->action, ['Vào sổ', 'Soạn dự thảo']) ? 'Vào sổ / soạn mới' : $step->action }}</span>
+                    <span class="workflow-action {{ $assignment ? 'text-primary' : '' }}">{{ in_array($step->action, ['Vào sổ', 'Soạn dự thảo']) ? 'Vào sổ / soạn mới' : $step->action }}</span>
+                    @if($assignment)
+                        <small class="d-block">→ {{ $users[$snapshot['owner']]->name }}@if($deadline) · hạn {{ $deadline }}@endif</small>
+                    @endif
                 </span>
                 <time datetime="{{ $timestamp->toIso8601String() }}">{{ $timestamp->format('d/m/Y H:i') }}</time>
             </summary>
@@ -35,8 +42,8 @@
                         <div>{{ $label }} · {{ $users[$snapshot[$key]]->name }}</div>
                     @endif
                 @endforeach
-                @if(!empty($snapshot['due']))
-                    <div>Hạn · {{ \Illuminate\Support\Carbon::parse($snapshot['due'])->timezone(config('app.timezone'))->format('d/m/Y') }}</div>
+                @if($deadline)
+                    <div>Hạn · {{ $deadline }}</div>
                 @endif
                 @if(!empty($snapshot['details']['body']))
                     <div class="mt-1">{{ $snapshot['details']['body'] }}</div>

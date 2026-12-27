@@ -198,6 +198,36 @@ class ExampleTest extends TestCase
         $this->get('/')->assertOk();
     }
 
+    public function test_reassignment_preserves_the_previous_recipient_and_deadline(): void
+    {
+        $this->actingAs($this->admin);
+        $document = $this->createDoc('in', [
+            'symbol' => '245/CCT-KK',
+            'sender' => 'Chi cục Thuế',
+            'dated' => today()->toDateString(),
+            'reviewer' => $this->chief->id,
+        ]);
+        $this->actingAs($this->chief);
+        $this->step($document, 'assign', [
+            'owner' => $this->member->id,
+            'due' => '2026-12-30',
+            'note' => 'Xử lý và báo cáo kết quả',
+        ]);
+        $this->actingAs($this->member);
+        $this->step($document, 'move', ['owner' => $this->admin->id, 'due' => '2027-01-02']);
+
+        $this->actingAs($this->admin)->get(route('in.show', $document))
+            ->assertOk()
+            ->assertViewHas('waiting', ['person' => $this->admin->name, 'action' => 'Báo cáo kết quả'])
+            ->assertSeeTextInOrder([
+                'Luồng xử lý',
+                "→ {$this->admin->name} · hạn 02/01/2027",
+                "→ {$this->member->name} · hạn 30/12/2026",
+                'Xử lý và báo cáo kết quả',
+                'Vào sổ / soạn mới',
+            ]);
+    }
+
     public function test_issue_and_read()
     {
         $this->actingAs($this->member);

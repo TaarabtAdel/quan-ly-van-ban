@@ -104,7 +104,30 @@
 .in-actions { border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 14px; }
 .in-actions i { margin-right: 4px; }
 .page-in .split { grid-template-columns: 46% 1fr; gap: 18px; }
-.page-in .split h5 { font-size: 13px; margin: 0 0 8px; }
+.page-in .in-info-heading { font-size: 13px; margin: 0 0 8px; }
+@media (min-width: 961px) {
+    .page-in .split.in-assigned { grid-template-columns: 3fr 2fr; }
+    .page-in dl.in-info-wide { grid-template-columns: 15% 35% 15% 35%; }
+    .in-info-wide dd { padding-right: 14px; }
+}
+.in-assigned .workflow-log { margin: 0; padding: 0; border: 0; }
+.in-assigned .workflow-note { background: #f1f4fc; overflow-wrap: anywhere; }
+.in-assigned .workflow-row { align-items: start; }
+.in-assigned .workflow-entry { position: relative; }
+.in-assigned .workflow-entry:has(~ .workflow-entry)::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 39px;
+    bottom: -10px;
+    border-left: 1px dashed #d9dfeb;
+    pointer-events: none;
+}
+.page-in .split h5, .page-in .in-info-heading { font-size: 13px; margin: 0 0 8px; }
+.in-assigned { border-top: 1px solid var(--line); padding-top: 14px; }
+.in-assigned .workflow-log { margin-top: 0; padding-top: 0; border-top: 0; }
+.in-assigned .workflow-text, .in-info-wide dd { overflow-wrap: anywhere; }
+.in-assigned .workflow-text small { font-size: 12px; margin-top: 3px; }
 .page-in .in-info { grid-template-columns: 34% 66%; font-size: 12px; }
 .in-info dt,.in-info dd { padding: 6px 0; }
 .in-info dt { padding-right: 6px; }
@@ -140,6 +163,11 @@
     .page-in .workspace { height: calc(100dvh - 168px); grid-template-columns: 30% 1fr; }
     .page-in .in-flow { overflow-x: auto; padding: 5px; }
     .page-in .quick { max-width: 160px; }
+}
+@media(min-width:961px){
+    .page-in .in-info-wide { grid-template-columns: repeat(2, 18% minmax(0, 1fr)); }
+    .in-info-wide dd { padding-right: 10px; }
+    .page-in .split.in-assigned { grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); }
 }
 @media(max-width:960px){
     .page-in { margin-left: 0; }
