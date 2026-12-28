@@ -61,6 +61,7 @@ abstract class RecordController extends Controller
             ]);
 
             $action = $this->prepare($record, $request);
+            if(config('committee.enabled') && $record->secret) throw \Illuminate\Validation\ValidationException::withMessages(['secret'=>'Không tiếp nhận văn bản mật trên hệ thống Ban Chỉ đạo.']);
             $record->files = Attachments::upload($request);
             $record->save();
             $record->logStep($action);

@@ -34,6 +34,9 @@ final class Inbox
                 $listing['list'] = $listing['list']->only(array_keys($bookmarks));
             }
         }
+        if (config('committee.enabled') && $page === 'in' && ! $request->has('table') && ! $request->has('selected')) {
+            return DirectiveRegister::render($request, $workspace, $listing, $bookmarks, $selectedId);
+        }
         if ($request->has('excel')) {
             if (in_array($page, ['in', 'out'], true) && $request->filled('selected')) {
                 $listing['list'] = $listing['list']->only($request->input('selected'));

@@ -1,0 +1,76 @@
+@media screen{
+.overview .dispatch-heading{flex-wrap:wrap;gap:14px}
+.overview .dispatch-heading p{font-size:.98em}
+.overview .dispatch-heading form{display:flex;gap:12px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.overview select{min-width:112px;max-width:180px;height:39px;padding:0 12px;border:1px solid #bfcde3;background:white;color:#132340;border-radius:8px}
+.overview .dispatch-heading .btn{font-size:1em;padding:9px 14px}
+.overview .dispatch-totals{gap:14px}
+.overview .dispatch-totals>div{border-radius:13px;background:var(--tint);padding:15px;display:flex;align-items:center;gap:15px}
+.overview .dispatch-totals i{font-size:clamp(28px,2.6vw,46px);color:var(--icon)}
+.overview .dispatch-totals strong{font-size:clamp(26px,2.1vw,36px);color:var(--tone)}
+.overview .dispatch-totals b{display:block;font-size:.96em;font-weight:600}
+.overview .dispatch-totals small{margin-top:5px;color:#087635;font-weight:600;font-size:.86em}
+.overview .dispatch-totals .muted{color:#59697c;font-weight:400}
+.overview .dispatch-totals .decrease{color:#ad331f}
+.overview-top{grid-template-columns:repeat(3,minmax(0,1fr))}
+.overview-bottom{grid-template-columns:minmax(0,1.8fr) minmax(340px,1fr)}
+.overview .dispatch-box{padding:0 15px 14px}
+.overview .dispatch-box h2{font-size:clamp(15px,1.19vw,20px);gap:8px;border:0}
+.overview .dispatch-chart{padding:8px 0;height:calc(100% - 55px);min-height:170px}
+.overview .dispatch-wheel{width:43%;max-width:196px;flex:none}
+.overview .dispatch-wheel b{font-size:clamp(22px,2.1vw,35px)}
+.overview-key{font-size:.94em;min-width:0}
+.overview-key>div{display:flex;align-items:center;gap:8px;margin:12px 0;overflow-wrap:anywhere}
+.overview-key i{flex:none;border-radius:4px}
+.overview-bars{max-height:225px;overflow:auto}
+.overview-bars a{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,1.12fr) minmax(43px,auto);align-items:center;gap:8px;padding:10px 0;font-size:.94em}
+.overview-bars a>span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.overview-bars a>div{height:12px;background:#dfe5ee;border-radius:12px;overflow:hidden}
+.overview-bars a b{display:block;height:100%;border-radius:inherit}
+.overview-bars strong{text-align:right}
+.overview-line{width:100%;display:block;font:12px "Segoe UI",sans-serif;min-height:166px}
+.overview .dispatch-table{max-height:285px}
+.overview .dispatch-table th{position:sticky;top:0;background:#e7effc;z-index:1}
+.overview .dispatch-table th,.overview .dispatch-table td{padding:9px 6px}
+.overview .dispatch-table td:nth-child(2){width:auto}
+.overview .dispatch-table td span{font-size:.9em;display:inline-block}
+.overview .dispatch-table td:last-child i{font-size:17px}
+.overview-help{margin-top:16px;color:#516480;font-size:13px}
+.overview-help summary{cursor:pointer;font-weight:600}
+.overview-help p{max-width:90ch;margin:8px 0}
+@media(max-width:1380px){
+.overview .dispatch-totals>div{gap:10px;padding:12px}
+.overview .dispatch-totals{gap:10px}
+.overview .dispatch-heading form{gap:7px}
+.overview select{min-width:90px;max-width:140px;padding:0 8px}
+.overview .dispatch-table{font-size:13px}
+.overview .dispatch-box{padding-inline:12px}
+}
+@media(max-width:1200px){
+.overview .dispatch-heading form{margin-left:0;width:100%}
+.overview select{flex:1;max-width:none}
+.overview-top{grid-template-columns:repeat(2,minmax(0,1fr))}
+.overview-top>section:last-child{grid-column:1/-1}
+.overview-line{max-height:220px}
+.overview-bottom{grid-template-columns:1fr}
+.overview .dispatch-chart{justify-content:center;gap:7%}
+.overview .dispatch-totals>div{gap:7px}
+.overview .dispatch-totals i:first-child{font-size:23px}
+}
+@media(max-width:740px){
+.overview .dispatch-heading form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.overview select{width:100%;min-width:0}
+.overview .dispatch-heading .btn{margin:0;height:39px;padding:5px}
+.overview .dispatch-heading>div{min-width:72%}
+.overview .dispatch-totals>div:last-child{grid-column:1/-1}
+.overview-top{grid-template-columns:1fr}
+.overview .dispatch-chart{gap:12px;min-height:155px}
+.overview .dispatch-totals small{font-size:11px}
+.overview .dispatch-table td:nth-child(n){width:auto;white-space:normal;padding:0}
+.overview .dispatch-table td:nth-child(6){text-align:right}
+.overview .dispatch-table td:last-child{grid-column:1/-1}
+.overview .dispatch-table td:nth-child(4):before{content:"Kỳ "}
+.overview .dispatch-table td:nth-child(5):before{content:"Nộp ngày "}
+.overview .box-title .btn{font-size:12px;padding:6px 9px}
+}
+}

@@ -97,7 +97,7 @@ class Workflow
             case 'assign':
             case 'move':
                 $request->validate([
-                    'owner' => 'required|integer|exists:users,id',
+                    'owner' => 'required|integer|exists:users,id|not_in:'.$record->reviewer,
                     'people' => 'array',
                     'people.*' => 'integer|distinct|exists:users,id',
                     'due' => 'required|date',

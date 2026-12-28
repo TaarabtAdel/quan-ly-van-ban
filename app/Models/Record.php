@@ -39,6 +39,9 @@ class Record extends Model
 
     public function visible($u)
     {
+        if (config('committee.enabled') && $this->secret) {
+            return false;
+        }
         if (in_array($u->id, [$this->author, $this->owner, $this->reviewer], true) || in_array($u->id, $this->people, true)) {
             return true;
         }
@@ -65,7 +68,8 @@ class Record extends Model
         }
 
         return match ($this->status) {
-            'Chờ bút phê','Chờ duyệt','Chờ duyệt kết quả' => $this->reviewer === $u->id,
+            'Chờ duyệt kết quả' => $this->reviewer === $u->id && $this->owner !== $u->id,
+            'Chờ bút phê','Chờ duyệt' => $this->reviewer === $u->id,
             'Đang xử lý' => $this->owner === $u->id || in_array($u->id, $this->people),
             'Dự thảo','Đang mượn' => $this->author === $u->id,
             'Chờ cấp số','Chờ mượn' => self::clerk($u),

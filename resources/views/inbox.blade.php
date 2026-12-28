@@ -72,6 +72,16 @@
 @if($d->kind==='folder')<a class="btn btn-primary" href="{{ route('loan.index', ['new'=>1,'parent'=>$d->id]) }}">Xin mượn</a>@endif
 </div>
 @endif
+@if($d->kind==='in')
+@php $related=App\Services\WorkBoard::related($all,$d->id); @endphp
+<div class="my-3">
+<a class="btn btn-primary" href="{{route('work.index',['record_id'=>$d->id])}}">Nhiệm vụ / Tách việc</a>
+<strong>{{$related->where('stage','done')->count()}} / {{$related->count()}} hoàn thành</strong>
+@foreach($related as $task)
+<div class="mt-2"><a href="{{route('work.index',['record_id'=>$d->id])}}#job-{{$task->id}}">{{$task->title}}</a> · {{$task->unit??'Chưa giao'}} · {{$users[$task->owner]->name??$users[$task->head]->name??'—'}} · {{$task->progress}}% · {{App\Services\WorkBoard::status($task)}} · {{$task->due}}</div>
+@endforeach
+</div>
+@endif
 @php $assignedIncoming = $page === 'in' && $d->owner; @endphp
 @if($assignedIncoming)
     @include('incoming.metadata')

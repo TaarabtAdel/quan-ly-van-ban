@@ -25,12 +25,16 @@ final class OfficeWorkspace
 
     public function layout(string $page, string $part): array
     {
-        $menu = ['home' => 'Tổng quan', 'tasks' => 'Việc của tôi', 'report' => 'Báo cáo'] + Record::TYPES;
+        $menu = ['home' => 'Tổng quan', 'tasks' => 'Việc của tôi', 'work' => 'Điều hành nhiệm vụ', 'missions' => 'Chỉ tiêu tháng', 'report' => 'Báo cáo'] + Record::TYPES;
         if ($this->user->role === 'Quản trị') {
             $menu['users'] = 'Danh mục';
         }
         $menu += ['settings' => 'Cài đặt', 'help' => 'Hướng dẫn', 'search' => 'Tìm kiếm'];
 
+        if(config('committee.enabled') || $page==='monthly') {
+            $menu=array_replace($menu,['home'=>'Điều hành','work'=>'Nhiệm vụ và chỉ tiêu','in'=>'Văn bản chỉ đạo','monthly'=>'Báo cáo tháng']);
+            if(isset($menu['users'])) $menu['users']='Quản trị';
+        }
         return [
             'page' => $page,
             'part' => $part,
@@ -41,6 +45,7 @@ final class OfficeWorkspace
             'users' => $this->users,
             'all' => $this->records,
             'mine' => $this->tasks,
+            'workspace' => $this,
         ];
     }
 

@@ -16,6 +16,9 @@ final class DashboardController extends Controller
     public function index(RecordFilterRequest $request, OfficeReport $report, RecordSpreadsheet $spreadsheet): View|Response
     {
         $workspace = new OfficeWorkspace($request->user());
+        if (config('committee.enabled') && $request->routeIs('dashboard') && ! $request->has('excel')) {
+            return view('office', $workspace->layout('home', 'dispatch') + \App\Services\DispatchBoard::load($request, $workspace));
+        }
         $listing = $workspace->listing($request, 'home');
         if ($request->has('excel')) {
             return $spreadsheet->download('home', $workspace, $listing['list']);

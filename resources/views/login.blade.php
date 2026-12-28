@@ -1,8 +1,23 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Đăng nhập · Văn thư Minh An</title><link rel="stylesheet" href="/bootstrap.min.css"><link rel="stylesheet" href="/icons/bootstrap-icons.min.css">
-<style>body{background:radial-gradient(at top left,#e2e8ff,transparent 55%),#f5f7fc;color:#202e4c;min-height:100vh;font:14px Arial}main{max-width:810px;border-radius:18px;overflow:hidden}.brand{background:linear-gradient(145deg,#4962ed,#233890);min-height:410px}.brand i{font-size:26px;background:#ffffff20;padding:10px;border-radius:12px}.bi-envelope{font-size:108px!important;position:absolute;right:30px;opacity:.12;background:none!important}.btn{background:#405be0;color:white}@media(max-width:767px){.brand{min-height:170px}}</style>
-<body class="d-flex align-items-center justify-content-center p-3"><main class="row bg-white shadow w-100"><section class="brand col-md-6 text-white p-5 d-flex flex-column justify-content-between"><div><i class="bi bi-person-fill"></i><i class="bi bi-envelope"></i></div><div><h4 class="font-weight-bold mt-4">Văn thư Minh An</h4>Sổ hóa công văn, xử lý đúng hạn</div></section>
-<form method="post" class="col-md-6 p-5 my-auto">@csrf<h4 class="font-weight-bold mb-4">Đăng nhập</h4>
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Đăng nhập · Ban Chỉ đạo cấp xã</title><link rel="stylesheet" href="/bootstrap.min.css"><link rel="stylesheet" href="/icons/bootstrap-icons.min.css">
+<style>
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:18px;color:#1b2036;background:radial-gradient(ellipse at 95% 95%,#dff2ff,transparent 54%),radial-gradient(ellipse at 0 0,#e7e3ff,transparent 60%),#f8f8fd;font:14px/1.5 "Segoe UI",Arial,sans-serif}
+main{width:min(100%,404px);padding:36px 30px 24px;border:1px solid #fff;background:white;border-radius:19px;box-shadow:0 18px 60px #352c711a;text-align:center}
+.logo{display:inline-grid;place-items:center;width:52px;height:52px;background:#6049df;color:white;border-radius:15px;font-size:25px;box-shadow:0 5px 14px #5747cc30}
+h1{font-size:22px;font-weight:700;letter-spacing:-.4px;margin:18px 0 6px}
+p,small{color:#73798b}p{margin:0 0 24px}
+label{display:flex;align-items:center;border-radius:10px;gap:11px;border:1px solid #e1e3ef;padding:12px 14px;margin:14px 0;color:#858ba1}
+label:focus-within{border-color:#7765f1;box-shadow:0 0 0 3px #f1eeff}
+input{color:#22263a;min-width:0;flex:1;border:none;outline:none}
+button{border:none;background:none;color:inherit;padding:0}
+button[type=submit]{width:100%;border-radius:10px;color:white;background:#6049df;padding:13px;font-weight:600;box-shadow:0 4px 10px #6147db27;margin:6px 0 26px}
+button[type=submit]:hover{background:#5039c8}
+</style>
+<body><main><i class="logo bi bi-bank"></i>
+<h1>Ban Chỉ đạo cấp xã</h1><p>Đăng nhập để tiếp tục làm việc</p>
+<form method="post">@csrf
 @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
-<label for="email">Tài khoản</label><input required id="email" name="email" class="form-control mb-3" autofocus>
-<label for="password">Mật khẩu</label><input required id="password" name="password" type="password" class="form-control mb-4">
-<button class="btn btn-block"><i class="bi bi-box-arrow-in-right"></i> Đăng nhập</button><small class="text-muted d-block text-center mt-3">Version 1.0</small></form></main></body></html>
+<label><i class="bi bi-person"></i><input required id="email" name="email" value="{{old('email')}}" placeholder="Tài khoản hoặc email" aria-label="Tài khoản" autocomplete="username" autofocus></label>
+<label><i class="bi bi-lock"></i><input required id="password" name="password" type="password" placeholder="Mật khẩu" aria-label="Mật khẩu" autocomplete="current-password">
+<button type="button" aria-label="Hiện mật khẩu" onclick="const p=document.getElementById('password');p.type=p.type==='text'?'password':'text';this.setAttribute('aria-label',p.type==='text'?'Ẩn mật khẩu':'Hiện mật khẩu');this.firstElementChild.className=p.type==='text'?'bi bi-eye-slash':'bi bi-eye'"><i class="bi bi-eye"></i></button></label>
+<button type="submit"><i class="bi bi-box-arrow-in-right"></i> Đăng nhập</button>
+</form><small>Hệ thống nội bộ · Phiên bản 1.0</small></main></body></html>

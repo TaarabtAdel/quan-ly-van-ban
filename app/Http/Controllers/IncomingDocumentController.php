@@ -11,6 +11,14 @@ use Illuminate\Validation\ValidationException;
 
 final class IncomingDocumentController extends RecordController
 {
+    public function categories(Request $request): RedirectResponse
+    {
+        \App\Services\DirectiveRegister::updateCatalog($request);
+        \App\Services\AdminDashboard::log($request->user(),match($request->operation){'rename'=>'Đổi tên loại văn bản','add'=>'Thêm loại văn bản',default=>'Ẩn loại văn bản'},$request->category);
+
+        return back()->with('ok', 'Đã cập nhật danh mục loại văn bản.');
+    }
+
     protected function kind(): string
     {
         return 'in';

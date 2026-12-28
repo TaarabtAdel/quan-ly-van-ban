@@ -18,10 +18,12 @@ final class AuthController extends Controller
             $credentials['email'] .= '@example.test';
         }
 
-        if (! Auth::attempt($credentials)) {
+        if (! Auth::attempt($credentials + ['locked' => false])) {
             return back()->withErrors('Tên đăng nhập hoặc mật khẩu không đúng.');
         }
         $request->session()->regenerate();
+        $request->session()->put('access_version', (int) $request->user()->access_version);
+        \App\Services\AdminDashboard::log($request->user(), 'Đăng nhập', 'Truy cập hệ thống');
 
         return redirect()->intended('/');
     }

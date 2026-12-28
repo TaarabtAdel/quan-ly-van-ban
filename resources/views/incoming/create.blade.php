@@ -28,7 +28,7 @@
             </label>
             <label>Loại văn bản <span>*</span>
                 <select name="type" required>
-                    @foreach(['Công văn','Thông báo','Quyết định','Giấy mời','Báo cáo','Kế hoạch','Tờ trình','Nghị quyết','Chỉ thị','Khác'] as $type)
+                    @foreach(($catalog??App\Services\DirectiveRegister::TYPES) as $type)
                         <option @selected(old('type','Công văn') === $type)>{{ $type }}</option>
                     @endforeach
                 </select>
@@ -86,12 +86,13 @@
                     @endforeach
                 </select>
             </label>
-            <label>Độ mật
+            @unless(config("committee.enabled"))<label>Độ mật
                 <select name="secret">
                     <option value="0">Thường</option>
                     <option value="1" @selected(old('secret'))>Mật</option>
                 </select>
             </label>
+            @else<small>Không đưa văn bản mật lên hệ thống.</small>@endunless
             <label>Số trang
                 <input type="number" min="1" max="99999" name="pages" value="{{ old('pages') }}">
             </label>

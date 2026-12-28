@@ -175,6 +175,7 @@ class ExampleTest extends TestCase
 
     public function test_incoming()
     {
+        config(['committee.enabled'=>false]); // Legacy confidential correspondence workflow.
         $this->get('/')->assertRedirect('/login');
         $this->actingAs($this->admin);
         $fields = ['symbol' => '102/BC', 'sender' => 'UBND', 'dated' => '2026-01-01', 'reviewer' => $this->chief->id, 'secret' => 1, 'files' => [UploadedFile::fake()->create('x.pdf', 5, 'application/pdf')]];

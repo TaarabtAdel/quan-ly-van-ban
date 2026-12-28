@@ -68,6 +68,7 @@ class OfficeControllerTest extends TestCase
 
     public function test_dashboard_search_and_report_share_visibility_and_date_filters(): void
     {
+        config(['committee.enabled'=>false]); // Includes confidential legacy records.
         $clerk = User::factory()->create(['role' => 'Văn thư']);
         $viewer = User::factory()->create();
         $leader = User::factory()->create(['role' => 'Lãnh đạo']);

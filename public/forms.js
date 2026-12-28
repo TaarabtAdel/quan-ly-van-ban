@@ -6,6 +6,7 @@
         .replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
     function setupSelect(select) {
+        if (select.hasAttribute('data-native')) return;
         const $select = $(select);
         const dialog = select.closest('dialog');
         const name = select.getAttribute('aria-label') || select.closest('label')?.firstChild.textContent.trim();

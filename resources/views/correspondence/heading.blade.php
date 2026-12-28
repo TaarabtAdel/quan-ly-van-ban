@@ -32,13 +32,18 @@
                 @if($stage !== 0)
                     @include('incoming.bookmark')
                 @endif
+                @unless(config('committee.enabled'))
                 <a class="btn" href="{{ route('out.index', ['new'=>1,'parent'=>$d->id]) }}"><i class="bi bi-reply"></i> Soạn trả lời</a>
+                @endunless
                 <button class="btn float-right" onclick="this.closest('dialog').close()">Đóng</button>
             </section>
         </dialog>
     </div>
     @endif
 </div>
+@if($page==='in' && config('committee.enabled') && !$d->owner)
+    @include('incoming.bookmark')
+@else
 <ol class="in-flow" aria-label="Quy trình {{ mb_strtolower($menu[$page]) }}">
     @foreach($flow as $index => $state)
         <li class="{{ $index < $stage ? 'passed' : ($index === $stage ? 'current' : '') }}"
@@ -73,3 +78,4 @@
         @include('form',['kind'=>$page,'op'=>'comment','caption'=>$actions['comment']])
     @endif
 </div>
+@endif
